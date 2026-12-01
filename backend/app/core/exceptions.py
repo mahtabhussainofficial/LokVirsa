@@ -9,6 +9,35 @@ from app.core.responses import ErrorBody, ErrorDetail, ErrorResponse
 
 logger = logging.getLogger(__name__)
 
+_HTTP_ERROR_CODES: dict[int, str] = {
+    status.HTTP_400_BAD_REQUEST: "BAD_REQUEST",
+    status.HTTP_401_UNAUTHORIZED: "UNAUTHORIZED",
+    status.HTTP_403_FORBIDDEN: "FORBIDDEN",
+    status.HTTP_404_NOT_FOUND: "NOT_FOUND",
+    status.HTTP_405_METHOD_NOT_ALLOWED: "METHOD_NOT_ALLOWED",
+    status.HTTP_409_CONFLICT: "CONFLICT",
+    status.HTTP_422_UNPROCESSABLE_ENTITY: "VALIDATION_ERROR",
+    status.HTTP_429_TOO_MANY_REQUESTS: "TOO_MANY_REQUESTS",
+    status.HTTP_500_INTERNAL_SERVER_ERROR: "INTERNAL_SERVER_ERROR",
+    status.HTTP_502_BAD_GATEWAY: "BAD_GATEWAY",
+    status.HTTP_503_SERVICE_UNAVAILABLE: "SERVICE_UNAVAILABLE",
+    status.HTTP_504_GATEWAY_TIMEOUT: "GATEWAY_TIMEOUT",
+}
+
+
+def build_internal_error_response() -> JSONResponse:
+    """Create a sanitized 500 JSONResponse using the standard error envelope."""
+    payload = ErrorResponse(
+        error=ErrorBody(
+            code="INTERNAL_SERVER_ERROR",
+            message="An unexpected error occurred.",
+        )
+    )
+    return JSONResponse(
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        content=payload.model_dump(),
+    )
+
 
 class AppError(Exception):
     """Base application error raised by backend services."""
@@ -63,21 +92,22 @@ def register_exception_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(StarletteHTTPException)
     async def handle_http_exception(_request: Request, exc: StarletteHTTPException) -> JSONResponse:
-        code = "NOT_FOUND" if exc.status_code == status.HTTP_404_NOT_FOUND else "HTTP_ERROR"
-        message = str(exc.detail) if exc.detail else "Request failed."
+        if exc.status_code >= status.HTTP_500_INTERNAL_SERVER_ERROR:
+            code = _HTTP_ERROR_CODES.get(exc.status_code, "INTERNAL_SERVER_ERROR")
+            message = "An unexpected error occurred."
+            logger.error("HTTP %s exception handled.", exc.status_code)
+        else:
+            code = _HTTP_ERROR_CODES.get(exc.status_code, "HTTP_ERROR")
+            message = str(exc.detail) if exc.detail else "Request failed."
+
         payload = ErrorResponse(error=ErrorBody(code=code, message=message))
-        return JSONResponse(status_code=exc.status_code, content=payload.model_dump())
+        return JSONResponse(
+            status_code=exc.status_code,
+            content=payload.model_dump(),
+            headers=exc.headers,
+        )
 
     @app.exception_handler(Exception)
     async def handle_unexpected_error(_request: Request, exc: Exception) -> JSONResponse:
         logger.exception("Unhandled backend exception: %s", type(exc).__name__)
-        payload = ErrorResponse(
-            error=ErrorBody(
-                code="INTERNAL_SERVER_ERROR",
-                message="An unexpected error occurred.",
-            )
-        )
-        return JSONResponse(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            content=payload.model_dump(),
-        )
+        return build_internal_error_response()
