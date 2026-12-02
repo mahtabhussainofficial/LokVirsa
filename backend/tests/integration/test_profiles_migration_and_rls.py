@@ -50,6 +50,8 @@ def test_profiles_migration_offline_sql_upgrade_and_downgrade(
 
         assert "CREATE TYPE public.punjabi_script" in upgrade_sql
         assert "CREATE TABLE public.profiles" in upgrade_sql
+        assert "DEFAULT CURRENT_TIMESTAMP NOT NULL" in upgrade_sql
+        assert "SET search_path = ''" in upgrade_sql
         assert "FOREIGN KEY(id) REFERENCES auth.users (id) ON DELETE CASCADE" in upgrade_sql
         assert "ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;" in upgrade_sql
         assert "REVOKE ALL ON TABLE public.profiles FROM PUBLIC;" in upgrade_sql
@@ -97,7 +99,7 @@ async def test_live_postgres_rls_own_profile_and_cross_user_denial() -> None:
                 {"ua": user_a, "ub": user_b},
             )
 
-            # User A inserts and updates own profile under RLS.
+            # User A inserts, selects, and updates own profile under RLS.
             await conn.execute(text("SET LOCAL ROLE authenticated"))
             await conn.execute(
                 text("SELECT set_config('request.jwt.claims', :claims, true)"),
@@ -110,6 +112,19 @@ async def test_live_postgres_rls_own_profile_and_cross_user_denial() -> None:
                 ),
                 {"id": user_a},
             )
+            own_rows = (
+                await conn.execute(
+                    text("SELECT display_name FROM public.profiles WHERE id = :id"),
+                    {"id": user_a},
+                )
+            ).fetchall()
+            assert own_rows == [("Asha",)]
+
+            own_update = await conn.execute(
+                text("UPDATE public.profiles SET display_name = 'Asha K' WHERE id = :id"),
+                {"id": user_a},
+            )
+            assert own_update.rowcount == 1
 
             # Cross-user INSERT by User A for User B must be denied by RLS.
             with pytest.raises(SQLAlchemyError):
@@ -121,7 +136,14 @@ async def test_live_postgres_rls_own_profile_and_cross_user_denial() -> None:
                     {"id": user_b},
                 )
 
-            # Switch to User B: cannot see User A's profile.
+            # Own UPDATE attempting to reassign id to User B must be denied by WITH CHECK.
+            with pytest.raises(SQLAlchemyError):
+                await conn.execute(
+                    text("UPDATE public.profiles SET id = :new_id WHERE id = :old_id"),
+                    {"new_id": user_b, "old_id": user_a},
+                )
+
+            # Switch to User B: cross-user SELECT returns empty and UPDATE affects 0 rows.
             await conn.execute(
                 text("SELECT set_config('request.jwt.claims', :claims, true)"),
                 {"claims": json.dumps({"sub": user_b, "role": "authenticated"})},
@@ -133,6 +155,12 @@ async def test_live_postgres_rls_own_profile_and_cross_user_denial() -> None:
                 )
             ).fetchall()
             assert rows == []
+
+            cross_update = await conn.execute(
+                text("UPDATE public.profiles SET display_name = 'Hacked' WHERE id = :id"),
+                {"id": user_a},
+            )
+            assert cross_update.rowcount == 0
 
             await conn.rollback()
     finally:

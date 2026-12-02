@@ -57,11 +57,11 @@ class Profile(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        server_default=text("timezone('utc', now())"),
+        server_default=text("CURRENT_TIMESTAMP"),
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
-        server_default=text("timezone('utc', now())"),
+        server_default=text("CURRENT_TIMESTAMP"),
         onupdate=func.now(),
     )

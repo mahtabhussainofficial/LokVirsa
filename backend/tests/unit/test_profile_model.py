@@ -36,6 +36,8 @@ def test_profile_model_schema_constraints_and_relationships() -> None:
     assert table.c.display_name.nullable is False
     assert table.c.avatar_url.nullable is True
     assert table.c.preferred_script.nullable is False
+    assert str(table.c.created_at.server_default.arg) == "CURRENT_TIMESTAMP"
+    assert str(table.c.updated_at.server_default.arg) == "CURRENT_TIMESTAMP"
     assert [member.value for member in PunjabiScript] == ["shahmukhi", "gurmukhi", "roman"]
 
     constraint_names = {c.name for c in table.constraints if c.name}
@@ -49,6 +51,7 @@ def test_profile_model_schema_constraints_and_relationships() -> None:
 @pytest.mark.anyio
 async def test_apply_rls_context_sets_role_and_claims_from_verified_user() -> None:
     session = AsyncMock(spec=AsyncSession)
+    session.in_transaction.return_value = True
 
     await apply_rls_context(
         session,
@@ -70,12 +73,36 @@ async def test_apply_rls_context_sets_role_and_claims_from_verified_user() -> No
 
 
 @pytest.mark.anyio
+async def test_apply_rls_context_requires_active_transaction_and_valid_uuid() -> None:
+    session = AsyncMock(spec=AsyncSession)
+    session.in_transaction.return_value = False
+
+    with pytest.raises(RuntimeError, match="active transaction"):
+        await apply_rls_context(
+            session,
+            user_id="550e8400-e29b-41d4-a716-446655440000",
+        )
+
+    session.in_transaction.return_value = True
+    with pytest.raises(ValueError):
+        await apply_rls_context(session, user_id="not-a-uuid")
+
+    with pytest.raises(ValueError, match="authenticated"):
+        await apply_rls_context(
+            session,
+            user_id="550e8400-e29b-41d4-a716-446655440000",
+            role="service_role",
+        )
+
+
+@pytest.mark.anyio
 async def test_get_authenticated_db_session_applies_rls_inside_transaction() -> None:
     tx_cm = AsyncMock()
     tx_cm.__aenter__.return_value = None
     tx_cm.__aexit__.return_value = False
 
     session = AsyncMock(spec=AsyncSession)
+    session.in_transaction.return_value = True
     session.begin = MagicMock(return_value=tx_cm)
 
     user = AuthenticatedUser(

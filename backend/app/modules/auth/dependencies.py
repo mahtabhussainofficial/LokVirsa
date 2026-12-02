@@ -59,6 +59,6 @@ async def get_authenticated_db_session(
         await apply_rls_context(
             session,
             user_id=current_user.id,
-            role=current_user.role or "authenticated",
+            role="authenticated",
         )
         yield session

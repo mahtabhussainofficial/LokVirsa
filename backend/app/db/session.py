@@ -2,6 +2,7 @@ import asyncio
 import json
 import logging
 from collections.abc import AsyncIterator
+from uuid import UUID
 
 from fastapi import Request
 from sqlalchemy import text
@@ -111,7 +112,13 @@ async def apply_rls_context(
     inside a transaction switches to the non-owner `authenticated` role and
     populates `auth.uid()` strictly from the server-verified JWT identity.
     """
-    claims_json = json.dumps({"sub": user_id, "role": role})
+    if not session.in_transaction():
+        raise RuntimeError("apply_rls_context must be called inside an active transaction.")
+    if role != "authenticated":
+        raise ValueError("RLS role must be 'authenticated'.")
+
+    canonical_user_id = str(UUID(user_id))
+    claims_json = json.dumps({"sub": canonical_user_id, "role": role})
     await session.execute(text("SET LOCAL ROLE authenticated"))
     await session.execute(
         text("SELECT set_config('request.jwt.claims', :claims, true)"),

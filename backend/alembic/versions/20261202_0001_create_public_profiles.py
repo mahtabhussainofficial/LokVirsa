@@ -52,13 +52,13 @@ def upgrade() -> None:
         sa.Column(
             "created_at",
             sa.DateTime(timezone=True),
-            server_default=sa.text("timezone('utc', now())"),
+            server_default=sa.text("CURRENT_TIMESTAMP"),
             nullable=False,
         ),
         sa.Column(
             "updated_at",
             sa.DateTime(timezone=True),
-            server_default=sa.text("timezone('utc', now())"),
+            server_default=sa.text("CURRENT_TIMESTAMP"),
             nullable=False,
         ),
         sa.CheckConstraint(
@@ -91,9 +91,10 @@ def upgrade() -> None:
         CREATE OR REPLACE FUNCTION public.set_updated_at()
         RETURNS TRIGGER
         LANGUAGE plpgsql
+        SET search_path = ''
         AS $$
         BEGIN
-            NEW.updated_at = timezone('utc', now());
+            NEW.updated_at = CURRENT_TIMESTAMP;
             RETURN NEW;
         END;
         $$;
