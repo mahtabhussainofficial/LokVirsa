@@ -41,11 +41,11 @@ def test_profiles_migration_offline_sql_upgrade_and_downgrade(
     try:
         upgrade_cfg = _get_alembic_config()
         script = ScriptDirectory.from_config(upgrade_cfg)
-        assert script.get_heads() == ["20261202_0001"]
+        assert script.get_heads() == ["20261202_0002"]
 
         upgrade_buf = io.StringIO()
         with redirect_stdout(upgrade_buf):
-            command.upgrade(upgrade_cfg, "head", sql=True)
+            command.upgrade(upgrade_cfg, "20261202_0001", sql=True)
         upgrade_sql = upgrade_buf.getvalue()
 
         assert "CREATE TYPE public.punjabi_script" in upgrade_sql
@@ -81,6 +81,11 @@ def test_profiles_migration_offline_sql_upgrade_and_downgrade(
         get_settings.cache_clear()
 
 
+def _assert_rls_denied(exc: SQLAlchemyError) -> None:
+    orig = getattr(exc, "orig", None)
+    assert getattr(orig, "sqlstate", None) == "42501"
+
+
 @pytest.mark.anyio
 @pytest.mark.skipif(
     not os.getenv("TEST_DATABASE_URL"),
@@ -88,80 +93,86 @@ def test_profiles_migration_offline_sql_upgrade_and_downgrade(
 )
 async def test_live_postgres_rls_own_profile_and_cross_user_denial() -> None:
     test_db_url = os.environ["TEST_DATABASE_URL"]
-    engine = create_async_engine(test_db_url)
+    engine = create_async_engine(test_db_url, connect_args={"statement_cache_size": 0})
     user_a = str(uuid.uuid4())
     user_b = str(uuid.uuid4())
 
     try:
-        async with engine.begin() as conn:
-            await conn.execute(
-                text("INSERT INTO auth.users (id) VALUES (:ua), (:ub)"),
-                {"ua": user_a, "ub": user_b},
-            )
-
-            # User A inserts, selects, and updates own profile under RLS.
-            await conn.execute(text("SET LOCAL ROLE authenticated"))
-            await conn.execute(
-                text("SELECT set_config('request.jwt.claims', :claims, true)"),
-                {"claims": json.dumps({"sub": user_a, "role": "authenticated"})},
-            )
-            await conn.execute(
-                text(
-                    "INSERT INTO public.profiles (id, display_name, preferred_script) "
-                    "VALUES (:id, 'Asha', 'shahmukhi')"
-                ),
-                {"id": user_a},
-            )
-            own_rows = (
+        async with engine.connect() as conn:
+            tx = await conn.begin()
+            try:
                 await conn.execute(
-                    text("SELECT display_name FROM public.profiles WHERE id = :id"),
-                    {"id": user_a},
+                    text("INSERT INTO auth.users (id) VALUES (:ua), (:ub)"),
+                    {"ua": user_a, "ub": user_b},
                 )
-            ).fetchall()
-            assert own_rows == [("Asha",)]
 
-            own_update = await conn.execute(
-                text("UPDATE public.profiles SET display_name = 'Asha K' WHERE id = :id"),
-                {"id": user_a},
-            )
-            assert own_update.rowcount == 1
-
-            # Cross-user INSERT by User A for User B must be denied by RLS.
-            with pytest.raises(SQLAlchemyError):
+                # User A inserts, selects, and updates own profile under RLS.
+                await conn.execute(text("SET LOCAL ROLE authenticated"))
+                await conn.execute(
+                    text("SELECT set_config('request.jwt.claims', :claims, true)"),
+                    {"claims": json.dumps({"sub": user_a, "role": "authenticated"})},
+                )
                 await conn.execute(
                     text(
-                        "INSERT INTO public.profiles (id, display_name) "
-                        "VALUES (:id, 'Spoofed')"
+                        "INSERT INTO public.profiles (id, display_name, preferred_script) "
+                        "VALUES (:id, 'Asha', 'shahmukhi')"
                     ),
-                    {"id": user_b},
-                )
-
-            # Own UPDATE attempting to reassign id to User B must be denied by WITH CHECK.
-            with pytest.raises(SQLAlchemyError):
-                await conn.execute(
-                    text("UPDATE public.profiles SET id = :new_id WHERE id = :old_id"),
-                    {"new_id": user_b, "old_id": user_a},
-                )
-
-            # Switch to User B: cross-user SELECT returns empty and UPDATE affects 0 rows.
-            await conn.execute(
-                text("SELECT set_config('request.jwt.claims', :claims, true)"),
-                {"claims": json.dumps({"sub": user_b, "role": "authenticated"})},
-            )
-            rows = (
-                await conn.execute(
-                    text("SELECT id FROM public.profiles WHERE id = :id"),
                     {"id": user_a},
                 )
-            ).fetchall()
-            assert rows == []
+                own_rows = (
+                    await conn.execute(
+                        text("SELECT display_name FROM public.profiles WHERE id = :id"),
+                        {"id": user_a},
+                    )
+                ).fetchall()
+                assert own_rows == [("Asha",)]
 
-            cross_update = await conn.execute(
-                text("UPDATE public.profiles SET display_name = 'Hacked' WHERE id = :id"),
-                {"id": user_a},
-            )
-            assert cross_update.rowcount == 0
+                own_update = await conn.execute(
+                    text("UPDATE public.profiles SET display_name = 'Asha K' WHERE id = :id"),
+                    {"id": user_a},
+                )
+                assert own_update.rowcount == 1
 
-            await conn.rollback()
+                # Cross-user INSERT by User A for User B must be denied by RLS.
+                with pytest.raises(SQLAlchemyError) as insert_exc:
+                    async with conn.begin_nested():
+                        await conn.execute(
+                            text(
+                                "INSERT INTO public.profiles (id, display_name) "
+                                "VALUES (:id, 'Spoofed')"
+                            ),
+                            {"id": user_b},
+                        )
+                _assert_rls_denied(insert_exc.value)
+
+                # Own UPDATE attempting to reassign id to User B must be denied by WITH CHECK.
+                with pytest.raises(SQLAlchemyError) as update_exc:
+                    async with conn.begin_nested():
+                        await conn.execute(
+                            text("UPDATE public.profiles SET id = :new_id WHERE id = :old_id"),
+                            {"new_id": user_b, "old_id": user_a},
+                        )
+                _assert_rls_denied(update_exc.value)
+
+                # Switch to User B: cross-user SELECT returns empty and UPDATE affects 0 rows.
+                await conn.execute(
+                    text("SELECT set_config('request.jwt.claims', :claims, true)"),
+                    {"claims": json.dumps({"sub": user_b, "role": "authenticated"})},
+                )
+                rows = (
+                    await conn.execute(
+                        text("SELECT id FROM public.profiles WHERE id = :id"),
+                        {"id": user_a},
+                    )
+                ).fetchall()
+                assert rows == []
+
+                cross_update = await conn.execute(
+                    text("UPDATE public.profiles SET display_name = 'Hacked' WHERE id = :id"),
+                    {"id": user_a},
+                )
+                assert cross_update.rowcount == 0
+            finally:
+                await tx.rollback()
     finally:
         await engine.dispose()

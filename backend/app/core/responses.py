@@ -1,10 +1,19 @@
 from pydantic import BaseModel, Field
 
 
+class PaginationMeta(BaseModel):
+    """Pagination metadata attached to list API responses."""
+
+    limit: int
+    offset: int
+    total: int
+
+
 class ResponseMeta(BaseModel):
     """Metadata attached to API responses."""
 
     request_id: str | None = None
+    pagination: PaginationMeta | None = None
 
 
 class ApiResponse[T](BaseModel):

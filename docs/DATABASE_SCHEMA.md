@@ -28,57 +28,54 @@ At a conceptual level, the initial platform centers around the following potenti
 - **Purpose:** Represents authenticated user accounts managed by **Supabase Auth** (`auth.users`).
 - **Scope:** Handles credentials, authentication state, and core user identity rather than duplicating auth logic in custom tables.
 
-### 2.2 Profiles
-- **Purpose:** Stores application-level user information linked to an authenticated user (e.g., display name, role, preferred Punjabi script such as Shahmukhi/Gurmukhi/Roman Punjabi).
-- **Note:** Depending on final product decisions, this may also need to support learner/child profiles under a parent or guardian account.
+### 2.2 Profiles (`public.profiles` — Implemented)
+- **Purpose:** Stores application-level user information linked 1-to-1 to `auth.users(id)` (`ON DELETE CASCADE`) without duplicating passwords, credentials, or JWTs.
+- **Key Columns:** `id` (UUID PK/FK), `display_name`, `avatar_url`, `preferred_script` (`public.punjabi_script`: `shahmukhi`, `gurmukhi`, `roman`), `created_at`, `updated_at`.
 
-### 2.3 Categories
-- **Purpose:** Organizes learning materials into clear, child-friendly topics or age/skill groupings (e.g., Alphabet, Numbers, Stories, Cartoons, Vocabulary, Games).
-- **Multi-Script Consideration:** Category labels/titles should support multiple Punjabi scripts.
+### 2.3 Kids Zone Learning Module Foundation (Proposed)
 
-### 2.4 Learning Content
-- **Purpose:** Represents core educational media and materials—such as cartoons, animated videos, illustrated stories, and audio/visual resources.
-- **Attributes (Conceptual):** Title/descriptions across supported scripts, content type, publication status, age/level indicator, and references to media assets in Supabase Storage.
+To support multi-script Punjabi learning (**Shahmukhi**, **Gurmukhi**, **Roman Punjabi**) without duplicating core structural records or coupling content to user progress, all `*_scripts` child tables **reuse the existing `public.punjabi_script` PostgreSQL enum** (created in migration `20261202_0001` for `public.profiles`; never recreated).
 
-### 2.5 Lessons
-- **Purpose:** Represents structured, step-by-step learning units or short interactive lessons designed for children.
-- **Relationship to Learning Content:** Lessons may reference or group learning content items (text, audio, visuals, exercises) in a defined order.
+- **`public.learning_categories` + `public.learning_category_scripts`:**
+  - Organizes Kids Zone topics (e.g., Alphabets, Animals, Fruits, Numbers, Colors) with `slug`, `difficulty_level` (`beginner`, `intermediate`, `advanced`), `sort_order`, `icon_path` (Supabase Storage reference), `is_published`, and timestamps.
+  - Child `learning_category_scripts` stores `(category_id, script, title, description)` with `UNIQUE (category_id, script)`.
+- **`public.alphabet_letters` + `public.alphabet_letter_scripts`:**
+  - Core `alphabet_letters` stores script-neutral metadata only: `category_id`, `ipa` (nullable script-neutral phonetic notation), `difficulty_level`, optional `audio_path` / `image_path`, `is_published`, and timestamps.
+  - Child `alphabet_letter_scripts` stores `(letter_id, script, character, letter_name, letter_order, pronunciation_note)` with `UNIQUE (letter_id, script)` and an index on `(script, letter_order)`. Keeping `letter_order` and `pronunciation_note` in the script table accounts for differing alphabetical sequences (Shahmukhi Abjad vs. Gurmukhi Varnamala) and script-specific pronunciation guidance.
+- **`public.vocabulary_words` + `public.vocabulary_word_scripts`:**
+  - Core `vocabulary_words` stores script-neutral metadata: `category_id`, `difficulty_level`, `part_of_speech`, `english_meaning`, `ipa` (nullable), optional `audio_path` / `image_path`, `is_published`, and timestamps.
+  - Child `vocabulary_word_scripts` stores `(word_id, script, word_text, starting_letter_id, pronunciation_note)` with `UNIQUE (word_id, script)`, where `starting_letter_id` is a nullable FK to `alphabet_letters(id)` (`ON DELETE SET NULL`, indexed). Placing `starting_letter_id` on `vocabulary_word_scripts` rather than a single `primary_letter_id` on `vocabulary_words` avoids cross-script mismatch when a word's initial letter differs orthographically between Shahmukhi, Gurmukhi, and Roman, without requiring a separate M:N join table in the MVP.
+- **`public.example_sentences` + `public.example_sentence_scripts`:**
+  - Core `example_sentences` links to `vocabulary_words(id)` (`ON DELETE CASCADE`) with `difficulty_level`, `sort_order`, `english_translation`, optional `audio_path`, `is_published`, and timestamps.
+  - Child `example_sentence_scripts` stores `(sentence_id, script, sentence_text, pronunciation_note)` with `UNIQUE (sentence_id, script)`.
 
-### 2.6 Games
-- **Purpose:** Represents interactive educational games tied to Punjabi learning (e.g., matching, vocabulary, letter recognition).
-- **Attributes (Conceptual):** Game type/identifier, difficulty or target category, script support, and configuration metadata needed by the frontend/backend.
-
-### 2.7 Progress
-- **Purpose:** Tracks a learner's completion, milestones, and activity across lessons, learning content, and games.
-- **Purpose in UX:** Enables children/parents to resume activities and see learning progress without over-complicating analytics early on.
+### 2.4 Future Learning Entities (Deferred)
+- **Lessons, Stories, Quizzes, Games, and Progress:** Future tables for structured lessons, animated stories, interactive games, and user-scoped `progress` will reference `learning_categories`, `alphabet_letters`, `vocabulary_words`, and `example_sentences` via foreign keys while keeping learning content strictly separate from user activity.
 
 ---
 
 ## 3. Conceptual Relationships
 
 ```text
-[ Auth Users (Supabase Auth) ]
-              |
-              | 1-to-1 or 1-to-many (TBD)
-              v
-         [ Profiles ]
-              |
-              | 1-to-many
-              v
-         [ Progress ] ------> references ------> [ Lessons / Learning Content / Games ]
+[ Auth Users (auth.users) ]
+          | 1-to-1 (ON DELETE CASCADE)
+          v
+[ Profiles (public.profiles) ]   <-- user-scoped (auth.uid() = id)
 
-[ Categories ]
-      |
-      | 1-to-many (or many-to-many if needed)
-      +---> [ Learning Content ]
-      +---> [ Lessons ]
-      +---> [ Games ]
+[ learning_categories ] --1:N--> [ learning_category_scripts ]
+          |
+          +---1:N---> [ alphabet_letters ] --1:N--> [ alphabet_letter_scripts ]
+          |                                                   ^
+          |                                                   | (nullable starting_letter_id)
+          +---1:N---> [ vocabulary_words ] --1:N--> [ vocabulary_word_scripts ]
+                                |
+                                +---1:N---> [ example_sentences ] --1:N--> [ example_sentence_scripts ]
 ```
 
-- **Users & Profiles:** Each authenticated account maps to application profile data. (Whether one parent account can have multiple child profiles is an open decision.)
-- **Categories -> Content / Lessons / Games:** Categories group educational items so children can browse cleanly by topic.
-- **Lessons & Learning Content:** Lessons organize educational steps and may link to media/story items in Learning Content.
-- **Profiles -> Progress -> Learning Items:** Progress links a learner profile to completed or in-progress lessons, content items, or games.
+- **Users & Profiles:** Each authenticated account in `auth.users` maps 1-to-1 to `public.profiles`.
+- **Categories -> Alphabets & Vocabulary:** Categories group Kids Zone learning items by topic and difficulty.
+- **Alphabets -> Vocabulary -> Example Sentences:** Each script variant in `vocabulary_word_scripts` can optionally reference `starting_letter_id` (`alphabet_letters.id`), and each word can have ordered example sentences.
+- **Multi-Script Child Tables:** Each core learning table pairs with a `*_scripts` table keyed by `(parent_id, script)` reusing `public.punjabi_script` (`shahmukhi`, `gurmukhi`, `roman`).
 
 ---
 
@@ -91,19 +88,22 @@ Per [AGENTS.md](../AGENTS.md), database security is enforced at multiple layers:
 3. **User-Scoped Data Protection:**
    - Users may only read and update their own `profile` and `progress` records (verified via `auth.uid()` or backend-enforced authorization).
    - No user can access or modify another user's private progress or account data.
-4. **Public vs. Restricted Content:**
-   - Published learning content, categories, lessons, and games can be readable based on clear visibility rules (e.g., published status).
-   - Draft/unpublished content and content-management mutations must be restricted strictly to authorized roles (e.g., admins/content editors) and enforced server-side.
-5. **Backend Authority:**
+4. **Public vs. Restricted Content (Kids Zone Learning Tables):**
+   - Published learning content (`is_published = true`) in `learning_categories`, `alphabet_letters`, `vocabulary_words`, and `example_sentences` is readable (`SELECT`) by `anon` and `authenticated`.
+   - Child `*_scripts` tables enforce `SELECT` visibility via `EXISTS` checks against their parent's `is_published = true` flag so draft translations are never exposed.
+   - Draft/unpublished content (`is_published = false`) and all write mutations (`INSERT`, `UPDATE`, `DELETE`) have no permissive policies or grants for `anon` or `authenticated`.
+5. **Backend Authority & Role Switching:**
    - Never rely on frontend checks alone for authorization.
    - Service-role keys must remain strictly on the backend and never be exposed to client code.
+   - Because PostgreSQL table owners (`postgres`) and `BYPASSRLS` roles bypass RLS by default, FastAPI database sessions must switch roles inside an explicit transaction: `SET LOCAL ROLE authenticated` (with verified JWT claims) for user-scoped endpoints, and `SET LOCAL ROLE anon` for public unauthenticated learning endpoints so `is_published = true` policies are always enforced by PostgreSQL.
 
 ---
 
 ## 5. Open Decisions for Future Discussion
 
 1. **Account & Learner Model:** Will children have individual accounts, or will parents/guardians manage one or more child profiles under a single account? (Impacts `users` <-> `profiles` <-> `progress` and COPPA/child-privacy considerations.)
-2. **Multi-Script Storage Strategy:** Should Shahmukhi, Gurmukhi, and Roman Punjabi variants be stored in a dedicated translation/localization table or structured JSON/columns per entity?
-3. **Anonymous vs. Authenticated Learning:** Can children browse and play initial lessons/games without signing in, and how does progress sync if they sign in later?
-4. **Content Ordering & Lesson Structure:** Exact granularity of lessons (e.g., whether lessons contain sub-steps/blocks in a separate entity or structured content).
-5. **Admin & Content Moderation Roles:** How content creators/administrators are represented and authorized for publishing cartoons, stories, lessons, and games.
+2. **Anonymous vs. Authenticated Learning:** Can children browse and play initial lessons/games without signing in, and how does progress sync if they sign in later?
+3. **Content Ordering & Lesson Structure:** Exact granularity of lessons (e.g., whether lessons contain sub-steps/blocks in a separate entity or structured content).
+4. **Admin & Content Moderation Roles:** How content creators/administrators are represented and authorized for publishing cartoons, stories, lessons, and games.
+
+*(Note: Multi-script storage is resolved via dedicated `*_scripts` child tables reusing `public.punjabi_script`.)*

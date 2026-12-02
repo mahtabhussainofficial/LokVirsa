@@ -60,14 +60,15 @@ This document defines the phased, iterative development plan for **LokVirsa**. I
 
 ---
 
-## Phase 5: Children's Learning Experience
+## Phase 5: User Profiles & Children's Learning Foundation
 
-**Goal:** Deliver the core initial product for children learning Punjabi.
+**Goal:** Deliver authenticated user profile management and prepare the core Kids Zone learning experience.
 
-- Implement category browsing and core learning views.
-- Support stories, short lessons, and Punjabi cartoons/animated video playback.
-- Enable seamless script support across **Shahmukhi**, **Gurmukhi**, and **Roman Punjabi**.
-- Implement learner progress tracking so children (and parents) can track completed lessons and resume learning.
+- **Completed Backend Foundation:** Implemented `public.profiles` (`auth.users.id` FK, `preferred_script`, RLS policies) and `GET`/`PATCH /api/v1/profiles/me` endpoints with Supabase JWKS verification.
+- **Next (Phase 6 — Learning Module Foundation):**
+  - Implement Kids Zone learning schema and models for `learning_categories`, `alphabet_letters`, `vocabulary_words`, `example_sentences`, and multi-script `*_scripts` tables reusing `public.punjabi_script` (**Shahmukhi**, **Gurmukhi**, **Roman Punjabi**), with script-specific `letter_order`, `pronunciation_note`, and `starting_letter_id`.
+  - Expose read-only learning catalog endpoints under `/api/v1/learning/*` with `SET LOCAL ROLE anon` / `is_published = true` RLS enforcement and `limit`/`offset` pagination (default `limit=20`, max `100`, deterministic ordering).
+  - Follow up with learner progress tracking, stories/media playback, and interactive games in subsequent iterations.
 
 ---
 

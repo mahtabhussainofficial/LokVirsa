@@ -2,9 +2,10 @@ import asyncio
 import json
 import logging
 from collections.abc import AsyncIterator
+from typing import Annotated
 from uuid import UUID
 
-from fastapi import Request
+from fastapi import Depends, Request
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import (
@@ -124,3 +125,23 @@ async def apply_rls_context(
         text("SELECT set_config('request.jwt.claims', :claims, true)"),
         {"claims": claims_json},
     )
+
+
+async def apply_anon_rls_context(session: AsyncSession) -> None:
+    """Bind PostgreSQL `anon` role for the current transaction only.
+
+    Ensures public read-only endpoints enforce RLS (`is_published = true`)
+    even when the application connects as the database owner.
+    """
+    if not session.in_transaction():
+        raise RuntimeError("apply_anon_rls_context must be called inside an active transaction.")
+    await session.execute(text("SET LOCAL ROLE anon"))
+
+
+async def get_public_db_session(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> AsyncIterator[AsyncSession]:
+    """Yield a transaction-scoped AsyncSession running under the `anon` RLS role."""
+    async with session.begin():
+        await apply_anon_rls_context(session)
+        yield session
