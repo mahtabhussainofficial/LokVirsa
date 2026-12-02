@@ -1,4 +1,5 @@
 import asyncio
+import json
 import logging
 from collections.abc import AsyncIterator
 
@@ -93,3 +94,26 @@ async def get_db_session(request: Request) -> AsyncIterator[AsyncSession]:
         except Exception:
             await session.rollback()
             raise
+
+
+async def apply_rls_context(
+    session: AsyncSession,
+    *,
+    user_id: str,
+    role: str = "authenticated",
+) -> None:
+    """Bind Supabase RLS identity for the current transaction only.
+
+    Important PostgreSQL security note:
+    A connection authenticated as the table owner (e.g. `postgres`) or a
+    `BYPASSRLS` role bypasses Row Level Security by default. Executing
+    `SET LOCAL ROLE authenticated` alongside `set_config('request.jwt.claims', ..., true)`
+    inside a transaction switches to the non-owner `authenticated` role and
+    populates `auth.uid()` strictly from the server-verified JWT identity.
+    """
+    claims_json = json.dumps({"sub": user_id, "role": role})
+    await session.execute(text("SET LOCAL ROLE authenticated"))
+    await session.execute(
+        text("SELECT set_config('request.jwt.claims', :claims, true)"),
+        {"claims": claims_json},
+    )

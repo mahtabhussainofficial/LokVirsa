@@ -30,9 +30,9 @@ def test_settings_validates_database_url_and_masks_secret() -> None:
         Settings(db_pool_size=0)
 
 
-def test_declarative_base_has_naming_convention_and_no_tables_yet() -> None:
+def test_declarative_base_has_naming_convention_and_auth_stub() -> None:
     assert Base.metadata.naming_convention == NAMING_CONVENTION
-    assert Base.metadata.tables == {}
+    assert "auth.users" in Base.metadata.tables
 
 
 def test_create_async_engine_requires_database_url() -> None:
