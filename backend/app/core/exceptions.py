@@ -49,12 +49,26 @@ class AppError(Exception):
         message: str,
         status_code: int = status.HTTP_400_BAD_REQUEST,
         details: list[ErrorDetail] | None = None,
+        headers: dict[str, str] | None = None,
     ) -> None:
         super().__init__(message)
         self.code = code
         self.message = message
         self.status_code = status_code
         self.details = details or []
+        self.headers = headers
+
+
+class AuthenticationError(AppError):
+    """Consistent 401 error for missing, invalid, or expired authentication tokens."""
+
+    def __init__(self, message: str = "Invalid or expired authentication token.") -> None:
+        super().__init__(
+            code="UNAUTHORIZED",
+            message=message,
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            headers={"WWW-Authenticate": "Bearer"},
+        )
 
 
 def register_exception_handlers(app: FastAPI) -> None:
@@ -65,7 +79,11 @@ def register_exception_handlers(app: FastAPI) -> None:
         payload = ErrorResponse(
             error=ErrorBody(code=exc.code, message=exc.message, details=exc.details)
         )
-        return JSONResponse(status_code=exc.status_code, content=payload.model_dump())
+        return JSONResponse(
+            status_code=exc.status_code,
+            content=payload.model_dump(),
+            headers=exc.headers,
+        )
 
     @app.exception_handler(RequestValidationError)
     async def handle_validation_error(

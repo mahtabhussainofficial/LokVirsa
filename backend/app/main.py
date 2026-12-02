@@ -13,6 +13,7 @@ from app.api.v1.router import api_router
 from app.core.config import get_settings
 from app.core.exceptions import build_internal_error_response, register_exception_handlers
 from app.core.logging import configure_logging
+from app.core.security import JWKSClient
 from app.db.session import DatabaseManager
 
 logger = logging.getLogger(__name__)
@@ -89,9 +90,21 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     else:
         application.state.db = None
 
+    jwks_url = settings.resolved_supabase_jwks_url
+    if jwks_url is not None:
+        application.state.jwks_client = JWKSClient(
+            jwks_url,
+            cache_ttl_seconds=settings.supabase_jwks_cache_ttl_seconds,
+            timeout_seconds=settings.supabase_jwks_timeout_seconds,
+        )
+    else:
+        application.state.jwks_client = None
+
     try:
         yield
     finally:
+        if application.state.jwks_client is not None:
+            await application.state.jwks_client.aclose()
         if application.state.db is not None:
             await application.state.db.dispose()
 

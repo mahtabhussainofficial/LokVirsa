@@ -25,6 +25,14 @@ class Settings(BaseSettings):
     db_statement_cache_size: int = Field(default=0, ge=0)
     db_echo: bool = False
 
+    # Supabase Auth & JWT Verification
+    supabase_url: str | None = None
+    supabase_jwt_issuer: str | None = None
+    supabase_jwks_url: str | None = None
+    supabase_jwt_audience: str = "authenticated"
+    supabase_jwks_cache_ttl_seconds: int = Field(default=3600, ge=60, le=86400)
+    supabase_jwks_timeout_seconds: float = Field(default=5.0, gt=0.0, le=30.0)
+
     model_config = SettingsConfigDict(
         env_file=(".env", "../.env"),
         env_file_encoding="utf-8",
@@ -73,10 +81,50 @@ class Settings(BaseSettings):
             raise ValueError("database_url must use the 'postgresql+asyncpg://' scheme.")
         return SecretStr(raw_url)
 
+    @field_validator("supabase_url", "supabase_jwt_issuer", "supabase_jwks_url")
+    @classmethod
+    def validate_supabase_http_url(cls, value: str | None) -> str | None:
+        """Normalize and validate optional Supabase HTTP(S) URLs."""
+        if value is None:
+            return None
+        cleaned = value.strip().rstrip("/")
+        if not cleaned:
+            return None
+        if not cleaned.startswith(("https://", "http://")):
+            raise ValueError("Supabase URLs must start with 'https://' or 'http://'.")
+        return cleaned
+
+    @field_validator("supabase_jwt_audience")
+    @classmethod
+    def validate_supabase_audience(cls, value: str) -> str:
+        """Ensure JWT audience is non-empty."""
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("supabase_jwt_audience must not be empty.")
+        return cleaned
+
     @property
     def is_development(self) -> bool:
         """Return True when running in local development mode."""
         return self.app_env == "development"
+
+    @property
+    def resolved_supabase_jwt_issuer(self) -> str | None:
+        """Return explicit issuer or derive it from SUPABASE_URL."""
+        if self.supabase_jwt_issuer:
+            return self.supabase_jwt_issuer
+        if self.supabase_url:
+            return f"{self.supabase_url}/auth/v1"
+        return None
+
+    @property
+    def resolved_supabase_jwks_url(self) -> str | None:
+        """Return explicit JWKS URL or derive it from SUPABASE_URL."""
+        if self.supabase_jwks_url:
+            return self.supabase_jwks_url
+        if self.supabase_url:
+            return f"{self.supabase_url}/auth/v1/.well-known/jwks.json"
+        return None
 
     @property
     def cors_origin_list(self) -> list[str]:

@@ -13,7 +13,7 @@ from fastapi.testclient import TestClient
 def test_readiness_endpoint_returns_503_when_db_not_configured(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setenv("DATABASE_URL", "")
     get_settings.cache_clear()
     try:
         test_app = create_app()
