@@ -1,7 +1,10 @@
+from uuid import UUID
+
+import pytest
+from app.core.config import get_settings
+from app.main import create_app
 from fastapi import HTTPException, status
 from fastapi.testclient import TestClient
-
-from app.main import create_app
 
 
 def _create_test_app_with_error_routes() -> TestClient:
@@ -111,3 +114,43 @@ def test_http_5xx_exception_sanitizes_internal_details_and_preserves_headers() -
             "details": [],
         }
     }
+
+
+def test_cors_exposes_request_id_and_rejects_invalid_request_id() -> None:
+    invalid_request_id = "bad id with spaces and way too long " + ("x" * 64)
+    with _create_test_app_with_error_routes() as client:
+        response = client.get(
+            "/api/v1/health",
+            headers={
+                "Origin": "http://localhost:3000",
+                "X-Request-ID": invalid_request_id,
+            },
+        )
+
+    assert response.status_code == 200
+    assert "x-request-id" in response.headers.get("access-control-expose-headers", "").lower()
+    generated_id = response.headers["x-request-id"]
+    assert generated_id != invalid_request_id
+    assert UUID(generated_id).version == 4
+
+
+def test_production_hides_openapi_docs_and_health_metadata(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("APP_ENV", "production")
+    get_settings.cache_clear()
+    try:
+        prod_app = create_app()
+        with TestClient(prod_app) as client:
+            assert client.get("/docs").status_code == 404
+            assert client.get("/redoc").status_code == 404
+            assert client.get("/openapi.json").status_code == 404
+            health_response = client.get("/api/v1/health")
+    finally:
+        get_settings.cache_clear()
+
+    assert health_response.status_code == 200
+    data = health_response.json()["data"]
+    assert data["status"] == "ok"
+    assert data["version"] is None
+    assert data["environment"] is None

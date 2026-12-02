@@ -1,4 +1,7 @@
 import logging
+import re
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from uuid import uuid4
 
 from fastapi import FastAPI
@@ -10,8 +13,18 @@ from app.api.v1.router import api_router
 from app.core.config import get_settings
 from app.core.exceptions import build_internal_error_response, register_exception_handlers
 from app.core.logging import configure_logging
+from app.db.session import DatabaseManager
 
 logger = logging.getLogger(__name__)
+
+_REQUEST_ID_PATTERN = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
+
+
+def _resolve_request_id(raw_value: str | None) -> str:
+    """Accept safe client-provided request IDs or generate a fresh UUIDv4."""
+    if raw_value and _REQUEST_ID_PATTERN.fullmatch(raw_value):
+        return raw_value
+    return str(uuid4())
 
 
 class RequestIDMiddleware:
@@ -26,7 +39,7 @@ class RequestIDMiddleware:
             return
 
         headers = Headers(scope=scope)
-        request_id = headers.get("x-request-id") or str(uuid4())
+        request_id = _resolve_request_id(headers.get("x-request-id"))
         scope.setdefault("state", {})["request_id"] = request_id
 
         async def send_wrapper(message: Message) -> None:
@@ -67,6 +80,22 @@ class UnhandledExceptionMiddleware:
             await response(scope, receive, send)
 
 
+@asynccontextmanager
+async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+    """Manage application startup and shutdown resources."""
+    settings = get_settings()
+    if settings.database_url is not None:
+        application.state.db = DatabaseManager(settings)
+    else:
+        application.state.db = None
+
+    try:
+        yield
+    finally:
+        if application.state.db is not None:
+            await application.state.db.dispose()
+
+
 def create_app() -> FastAPI:
     """Create and configure the FastAPI application instance."""
     settings = get_settings()
@@ -75,8 +104,10 @@ def create_app() -> FastAPI:
     application = FastAPI(
         title=settings.app_name,
         version=settings.app_version,
-        docs_url="/docs" if settings.app_env == "development" else None,
-        redoc_url="/redoc" if settings.app_env == "development" else None,
+        docs_url="/docs" if settings.is_development else None,
+        redoc_url="/redoc" if settings.is_development else None,
+        openapi_url="/openapi.json" if settings.is_development else None,
+        lifespan=lifespan,
     )
 
     # Registration is LIFO: UnhandledException -> CORS -> RequestID (outermost).
@@ -89,6 +120,7 @@ def create_app() -> FastAPI:
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type", "X-Request-ID"],
+        expose_headers=["X-Request-ID"],
     )
     application.add_middleware(RequestIDMiddleware)
 
