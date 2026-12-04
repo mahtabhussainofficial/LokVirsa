@@ -4,6 +4,7 @@ from logging.config import fileConfig
 from alembic import context
 from app.core.config import get_settings
 from app.db.base import Base, include_object
+from app.modules.learning import lesson_models as _lesson_models  # noqa: F401
 from app.modules.learning import models as _learning_models  # noqa: F401
 from app.modules.profiles import models as _profiles_models  # noqa: F401
 from sqlalchemy import pool
