@@ -67,10 +67,13 @@ async def test_live_learning_http_endpoints_under_anon_rls() -> None:
                 await conn.execute(
                     text(
                         "INSERT INTO public.learning_category_scripts "
-                        "(category_id, script, title, description) VALUES "
-                        "(:cp, 'shahmukhi', 'پنجابی', 'بنیادی'), "
-                        "(:cp, 'gurmukhi', 'ਪੰਜਾਬੀ', 'ਮੁੱਢਲੇ'), "
-                        "(:cd, 'shahmukhi', 'مسودہ', NULL)"
+                        "(category_id, script, title, description, review_status, "
+                        "is_published, reviewed_by, reviewed_at) VALUES "
+                        "(:cp, 'shahmukhi', 'پنجابی', 'بنیادی', 'approved', true, "
+                        "'test-reviewer', CURRENT_TIMESTAMP), "
+                        "(:cp, 'gurmukhi', 'ਪੰਜਾਬੀ', 'ਮੁੱਢਲੇ', 'approved', true, "
+                        "'test-reviewer', CURRENT_TIMESTAMP), "
+                        "(:cd, 'shahmukhi', 'مسودہ', NULL, 'draft', false, NULL, NULL)"
                     ),
                     {"cp": cat_pub, "cd": cat_draft},
                 )
@@ -88,12 +91,17 @@ async def test_live_learning_http_endpoints_under_anon_rls() -> None:
                 await conn.execute(
                     text(
                         "INSERT INTO public.alphabet_letter_scripts "
-                        "(letter_id, script, character, letter_name, letter_order) VALUES "
-                        "(:la, 'shahmukhi', 'ا', 'Alif', 1), "
-                        "(:lb, 'shahmukhi', 'ب', 'Bey', 2), "
-                        "(:lb, 'gurmukhi', 'ਬ', 'Babba', 1), "
-                        "(:la, 'gurmukhi', 'ਅ', 'Aira', 2), "
-                        "(:ld, 'shahmukhi', 'خ', 'Khe', 3)"
+                        "(letter_id, script, character, letter_name, letter_order, "
+                        "review_status, is_published, reviewed_by, reviewed_at) VALUES "
+                        "(:la, 'shahmukhi', 'ا', 'Alif', 1, 'approved', true, "
+                        "'test-reviewer', CURRENT_TIMESTAMP), "
+                        "(:lb, 'shahmukhi', 'ب', 'Bey', 2, 'approved', true, "
+                        "'test-reviewer', CURRENT_TIMESTAMP), "
+                        "(:lb, 'gurmukhi', 'ਬ', 'Babba', 1, 'approved', true, "
+                        "'test-reviewer', CURRENT_TIMESTAMP), "
+                        "(:la, 'gurmukhi', 'ਅ', 'Aira', 2, 'approved', true, "
+                        "'test-reviewer', CURRENT_TIMESTAMP), "
+                        "(:ld, 'shahmukhi', 'خ', 'Khe', 3, 'draft', false, NULL, NULL)"
                     ),
                     {"la": letter_alif, "lb": letter_bey, "ld": letter_draft},
                 )
@@ -111,10 +119,13 @@ async def test_live_learning_http_endpoints_under_anon_rls() -> None:
                 await conn.execute(
                     text(
                         "INSERT INTO public.vocabulary_word_scripts "
-                        "(word_id, script, word_text, starting_letter_id) VALUES "
-                        "(:wp, 'shahmukhi', 'سیب', :lb), "
-                        "(:wp, 'roman', 'Seb', NULL), "
-                        "(:wd, 'shahmukhi', 'خفیہ', :ld)"
+                        "(word_id, script, word_text, starting_letter_id, review_status, "
+                        "is_published, reviewed_by, reviewed_at) VALUES "
+                        "(:wp, 'shahmukhi', 'سیب', :lb, 'approved', true, "
+                        "'test-reviewer', CURRENT_TIMESTAMP), "
+                        "(:wp, 'roman', 'Seb', NULL, 'approved', true, "
+                        "'test-reviewer', CURRENT_TIMESTAMP), "
+                        "(:wd, 'shahmukhi', 'خفیہ', :ld, 'draft', false, NULL, NULL)"
                     ),
                     {"wp": word_pub, "wd": word_draft, "lb": letter_bey, "ld": letter_draft},
                 )
@@ -132,9 +143,11 @@ async def test_live_learning_http_endpoints_under_anon_rls() -> None:
                 await conn.execute(
                     text(
                         "INSERT INTO public.example_sentence_scripts "
-                        "(sentence_id, script, sentence_text) VALUES "
-                        "(:sp, 'shahmukhi', 'مٹھا سیب۔'), "
-                        "(:sd, 'shahmukhi', 'خفیہ جملہ۔')"
+                        "(sentence_id, script, sentence_text, review_status, is_published, "
+                        "reviewed_by, reviewed_at) VALUES "
+                        "(:sp, 'shahmukhi', 'مٹھا سیب۔', 'approved', true, "
+                        "'test-reviewer', CURRENT_TIMESTAMP), "
+                        "(:sd, 'shahmukhi', 'خفیہ جملہ۔', 'draft', false, NULL, NULL)"
                     ),
                     {"sp": sent_pub, "sd": sent_draft},
                 )
@@ -316,8 +329,10 @@ async def test_live_lesson_http_endpoints_under_anon_rls() -> None:
                 await conn.execute(
                     text(
                         "INSERT INTO public.alphabet_letter_scripts "
-                        "(letter_id, script, character, letter_name, letter_order) VALUES "
-                        "(:lp, 'shahmukhi', 'ا', 'Alif', 1)"
+                        "(letter_id, script, character, letter_name, letter_order, "
+                        "review_status, is_published, reviewed_by, reviewed_at) VALUES "
+                        "(:lp, 'shahmukhi', 'ا', 'Alif', 1, 'approved', true, "
+                        "'test-reviewer', CURRENT_TIMESTAMP)"
                     ),
                     {"lp": letter_pub},
                 )
@@ -334,8 +349,10 @@ async def test_live_lesson_http_endpoints_under_anon_rls() -> None:
                 await conn.execute(
                     text(
                         "INSERT INTO public.vocabulary_word_scripts "
-                        "(word_id, script, word_text, starting_letter_id) VALUES "
-                        "(:wp, 'shahmukhi', 'سیب', :lp)"
+                        "(word_id, script, word_text, starting_letter_id, review_status, "
+                        "is_published, reviewed_by, reviewed_at) VALUES "
+                        "(:wp, 'shahmukhi', 'سیب', :lp, 'approved', true, "
+                        "'test-reviewer', CURRENT_TIMESTAMP)"
                     ),
                     {"wp": word_pub, "lp": letter_pub},
                 )
@@ -370,10 +387,12 @@ async def test_live_lesson_http_endpoints_under_anon_rls() -> None:
                 )
                 await conn.execute(
                     text(
-                        "INSERT INTO public.lesson_scripts (lesson_id, script, title, summary) "
-                        "VALUES "
-                        "(:lpub, 'shahmukhi', 'پہلا سبق', 'الف تے سیب'), "
-                        "(:ldraft, 'shahmukhi', 'خفیہ سبق', NULL)"
+                        "INSERT INTO public.lesson_scripts "
+                        "(lesson_id, script, title, summary, review_status, is_published, "
+                        "reviewed_by, reviewed_at) VALUES "
+                        "(:lpub, 'shahmukhi', 'پہلا سبق', 'الف تے سیب', 'approved', true, "
+                        "'test-reviewer', CURRENT_TIMESTAMP), "
+                        "(:ldraft, 'shahmukhi', 'خفیہ سبق', NULL, 'draft', false, NULL, NULL)"
                     ),
                     {"lpub": lesson_pub, "ldraft": lesson_draft},
                 )
