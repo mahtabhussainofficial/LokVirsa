@@ -584,6 +584,9 @@ class EditorialAuditLog(Base):
     old_value: Mapped[str] = mapped_column(String(64), nullable=False)
     new_value: Mapped[str] = mapped_column(String(64), nullable=False)
     actor: Mapped[str] = mapped_column(String(120), nullable=False)
+    db_session_user: Mapped[str] = mapped_column(
+        String(120), nullable=False, server_default=text("session_user")
+    )
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=text("CURRENT_TIMESTAMP")

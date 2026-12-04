@@ -417,10 +417,18 @@ async def test_live_publisher_role_validation_with_publish_database_url() -> Non
                     role_name = await validate_publisher_role(session)
                 assert role_name not in {"", "anon", "authenticated"}
 
-                # Publisher role must not be able to DELETE audit logs or UPDATE content columns.
+                # Publisher role must not be able to directly mutate any content, workflow,
+                # or audit table (all mutations must go through SECURITY DEFINER routines).
                 for forbidden_stmt in (
+                    "INSERT INTO public.editorial_audit_logs "
+                    "(entity_type, entity_id, action, field_name, old_value, new_value, actor) "
+                    "VALUES ('lesson', gen_random_uuid(), 'x', 'is_published', "
+                    "'False', 'True', 'a')",
+                    "UPDATE public.editorial_audit_logs SET actor = 'x' WHERE actor = 'none'",
                     "DELETE FROM public.editorial_audit_logs WHERE actor = 'none'",
                     "UPDATE public.lesson_scripts SET title = 'blocked' WHERE title = 'none'",
+                    "UPDATE public.lesson_scripts SET is_published = true WHERE title = 'none'",
+                    "UPDATE public.lessons SET is_published = true WHERE slug = 'none'",
                 ):
                     with pytest.raises(SQLAlchemyError) as exc_denied:
                         async with conn.begin_nested():

@@ -97,6 +97,29 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    # Fail closed before any DDL if audit history, reviewer metadata, or approved state exists.
+    # Dropping reviewed_by/reviewed_at while approved rows remain would also break re-upgrade.
+    script_checks = "\n            ".join(
+        f"IF EXISTS (SELECT 1 FROM public.{table} "
+        "WHERE review_status = 'approved' OR reviewed_by IS NOT NULL OR reviewed_at IS NOT NULL) "
+        "THEN RAISE EXCEPTION 'Refusing 20261205_0005 downgrade: "
+        f"public.{table} contains approved rows or reviewer metadata.'; END IF;"
+        for table in _SCRIPT_TABLES
+    )
+    op.execute(
+        f"""
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM public.editorial_audit_logs) THEN
+                RAISE EXCEPTION
+                    'Refusing 20261205_0005 downgrade: public.editorial_audit_logs is non-empty.';
+            END IF;
+            {script_checks}
+        END
+        $$;
+        """
+    )
+
     op.execute("ALTER TABLE public.editorial_audit_logs DISABLE ROW LEVEL SECURITY;")
     op.drop_index(
         "ix_editorial_audit_logs_entity",

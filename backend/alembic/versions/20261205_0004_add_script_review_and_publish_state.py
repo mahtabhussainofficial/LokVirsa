@@ -163,6 +163,24 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    # Fail closed before any DDL if any script table contains rows, because removing
+    # review/publish columns and restoring parent-only visibility would expose unreviewed content.
+    table_checks = "\n            ".join(
+        f"IF EXISTS (SELECT 1 FROM public.{table}) THEN "
+        f"RAISE EXCEPTION 'Refusing 20261205_0004 downgrade: public.{table} is non-empty "
+        "and rolling back review/publish state would expose unreviewed content.'; END IF;"
+        for table, _, _, _ in _SCRIPT_TABLES
+    )
+    op.execute(
+        f"""
+        DO $$
+        BEGIN
+            {table_checks}
+        END
+        $$;
+        """
+    )
+
     for table, parent_table, fk_col, _ in reversed(_SCRIPT_TABLES):
         op.execute(f"DROP POLICY IF EXISTS {table}_select_published ON public.{table};")
         op.execute(

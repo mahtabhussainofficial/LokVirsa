@@ -1,6 +1,6 @@
 # LokVirsa — Editorial Publishing Security & Least-Privilege Role
 
-> **Status:** Reviewed Security Architecture & Migration `20261205_0006`  
+> **Status:** Remediated Security Architecture & Migration `20261205_0006`  
 > **Aligned With:** [AGENTS.md](../AGENTS.md) and Phase 6E-4/D1 (`app/modules/learning/publishing/`)
 
 ---
@@ -16,46 +16,57 @@
 
 ---
 
-## 2. Least-Privilege Editorial Role (`lokvirsa_publisher`) — Migration `20261205_0006`
+## 2. Database-Enforced Publishing Boundary (`20261205_0006`)
 
-Migration `20261205_0006_provision_lokvirsa_publisher_rls.py` provisions `lokvirsa_publisher` (`NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOINHERIT`, failing closed if a pre-existing `lokvirsa_publisher` role has unsafe attributes):
+All editorial state transitions, dependency checks, parent/child cascades, `FOR UPDATE` row locking, and audit log insertions are enforced **inside PostgreSQL `SECURITY DEFINER` routines** owned by the schema owner (`SET search_path = pg_catalog, public`, static SQL only, deterministic lock order):
 
-- **Parent tables** (`learning_categories`, `alphabet_letters`, `vocabulary_words`, `example_sentences`, `lessons`):
-  - `GRANT SELECT ON TABLE ...`
-  - `GRANT UPDATE (is_published, updated_at) ON TABLE ...` (content columns such as `slug`, `english_meaning`, `english_translation`, `category_id` are **not** updatable).
-- **Script translation tables** (`learning_category_scripts`, `alphabet_letter_scripts`, `vocabulary_word_scripts`, `example_sentence_scripts`, `lesson_scripts`):
-  - `GRANT SELECT ON TABLE ...`
-  - `GRANT UPDATE (review_status, is_published, review_notes, reviewed_by, reviewed_at, updated_at) ON TABLE ...` (translation text columns such as `title`, `character`, `word_text`, `sentence_text` are **not** updatable).
-- **`lesson_steps`:** `GRANT SELECT` only.
-- **`editorial_audit_logs`:** `GRANT SELECT, INSERT` only (no `UPDATE`, no `DELETE`, no `TRUNCATE`).
-- **Explicit RLS policies (23 total, no `FOR ALL`, no `DELETE`):**
-  - `<table>_publisher_select` (`FOR SELECT`) and `<table>_publisher_update` (`FOR UPDATE`) on each of the 10 parent/script tables.
-  - `lesson_steps_publisher_select` (`FOR SELECT`) on `lesson_steps`.
-  - `editorial_audit_logs_publisher_select` (`FOR SELECT`) and `editorial_audit_logs_publisher_insert` (`FOR INSERT`) on `editorial_audit_logs`.
+- `public.editorial_transition_script_review(...)`
+- `public.editorial_publish_script(...)`
+- `public.editorial_publish_parent(...)`
+- `public.editorial_unpublish_script(...)`
+- `public.editorial_unpublish_parent(...)`
 
-### Safe Provisioning & Downgrade Cleanup
-After reviewing and applying `20261205_0006`, an operator enables login and sets a strong secret out-of-band in Supabase:
+Internal helpers (`_editorial_record_audit`, `_editorial_validate_lesson_steps`, `_editorial_unpublish_parent_impl`, `_editorial_unpublish_script_impl`, `prevent_editorial_audit_log_mutation`) have `EXECUTE` revoked from `PUBLIC`, `anon`, `authenticated`, and `lokvirsa_publisher`.
 
-```sql
-ALTER ROLE lokvirsa_publisher LOGIN PASSWORD '<strong-secret>';
-```
+### Publisher Privilege Allowlist (`lokvirsa_publisher`)
+`20261205_0006` provisions `lokvirsa_publisher` (`NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOINHERIT`, failing closed if a pre-existing `lokvirsa_publisher` role has unsafe attributes, memberships, or table ownership):
 
-On `downgrade()`, `20261205_0006` drops the 23 `*_publisher_*` RLS policies and revokes all migration-owned column/table/schema grants, **preserving** the `lokvirsa_publisher` role itself so pre-existing or operator-managed role accounts are never dropped automatically. If complete role removal is desired after downgrade, an administrator may run `DROP ROLE IF EXISTS lokvirsa_publisher;` manually once all sessions/dependencies are cleared.
+- **Schema:** `USAGE` on `public` only (no `CREATE`).
+- **Protected tables (12 total):** `SELECT` only on `learning_categories`, `alphabet_letters`, `vocabulary_words`, `example_sentences`, `lessons`, `learning_category_scripts`, `alphabet_letter_scripts`, `vocabulary_word_scripts`, `example_sentence_scripts`, `lesson_scripts`, `lesson_steps`, and `editorial_audit_logs`.
+- **Direct writes:** **Zero** `INSERT`, `UPDATE`, `DELETE`, `TRUNCATE`, `REFERENCES`, or `TRIGGER` privileges on any protected or unrelated application table. Direct SQL cannot bypass workflow validation or fabricate audit rows.
+- **Functions:** `EXECUTE` only on the 5 public `editorial_*` functions (`REVOKE ALL` from `PUBLIC`, `anon`, `authenticated`).
+
+### RLS & `FORCE ROW LEVEL SECURITY` Evaluation
+- All 12 protected tables have `ENABLE ROW LEVEL SECURITY` (`relrowsecurity = true`).
+- `FORCE ROW LEVEL SECURITY` is intentionally **not** enabled on the protected tables so that the table-owner `SECURITY DEFINER` publishing functions can perform validated workflow updates and audit inserts atomically without granting broad `FOR UPDATE` / `FOR INSERT` RLS policies to `lokvirsa_publisher`.
+- Because `lokvirsa_publisher`, `anon`, and `authenticated` are verified not to own any protected table and not to have `SUPERUSER`/`BYPASSRLS` or owner-role membership, RLS is strictly enforced on all runtime and publisher sessions.
 
 ---
 
 ## 3. Audit Log Integrity & Trust Model
 
-- `lokvirsa_publisher` has `SELECT` and `INSERT` only on `public.editorial_audit_logs`; `UPDATE` and `DELETE` are never granted, and `anon`/`authenticated` have zero privileges.
-- **Trust limitation:** The `--actor` and `--reviewer` values recorded by the internal CLI are **operator-asserted identifiers** for accountability within a trusted operator environment. They are **not** cryptographically authenticated (until Phase 6F+ introduces role-gated admin JWT authentication).
+- `lokvirsa_publisher` has `SELECT` only on `public.editorial_audit_logs` (zero `INSERT`, `UPDATE`, `DELETE`, or `TRUNCATE` privileges), and `anon`/`authenticated` have zero privileges.
+- `trg_editorial_audit_logs_immutable` (`BEFORE UPDATE OR DELETE`) enforces append-only immutability at the database level.
+- Every audit row is inserted solely by `public._editorial_record_audit(...)` from locked old/new state and records both `actor` (operator-asserted accountability label) and `db_session_user` (`session_user`).
+- **Trust limitation:** The `--actor` and `--reviewer` values recorded by the internal CLI are **operator-asserted labels** for accountability within a trusted operator environment. They are **not** cryptographically authenticated (until Phase 6F+ introduces role-gated admin JWT authentication).
 
 ---
 
-## 4. Pre-Write Role Validation in CLI
+## 4. Safe Migration Downgrade Guarantees
 
-Before executing any review, publish, or unpublish statement, `validate_publisher_role()` verifies:
-1. `current_user` is not `anon`, `authenticated`, or `service_role`, and has no inherited membership in `anon`, `authenticated`, `service_role`, or any `SUPERUSER`/`BYPASSRLS` role.
+- **`20261205_0004.downgrade()`:** Fails closed before any DDL if any of the 5 script tables is non-empty, preventing restoration of parent-only visibility over unreviewed scripts.
+- **`20261205_0005.downgrade()`:** Fails closed before any DDL if `editorial_audit_logs` is non-empty or if any script table has `review_status = 'approved'`, `reviewed_by`, or `reviewed_at`, preventing audit loss and broken re-upgrades.
+- **`20261205_0006.downgrade()`:** Drops the publishing functions, `*_publisher_select` policies, immutability trigger, and `db_session_user` column, and revokes `SELECT` on the 12 tables and `USAGE` on `public`, while **preserving** the `lokvirsa_publisher` role so pre-existing or operator-managed accounts are never dropped automatically.
+
+---
+
+## 5. Pre-Write Role & Policy Validation in CLI
+
+Before executing any publishing routine, `validate_publisher_role()` verifies:
+1. `current_user` is not `anon`, `authenticated`, or `service_role`, has `NOINHERIT`, and has zero direct or indirect memberships in any other role.
 2. `rolsuper`, `rolbypassrls`, `rolcreaterole`, and `rolcreatedb` are all `false`.
-3. `current_user` does not own any of the 12 protected tables.
-4. `current_user` has `SELECT` on all 12 tables, `INSERT` on `editorial_audit_logs`, workflow-column `UPDATE` on the 10 parent/script tables, and **no** `UPDATE` on forbidden content columns or `lesson_steps`, and **no** `DELETE` privileges.
-5. `pg_policies` contains the exact 23 expected `PERMISSIVE` policies targeting only `current_user` with expected `USING` / `WITH CHECK` expressions, and zero unexpected or weakened policies.
+3. `current_user` does not own any protected table, non-system schema, or publishing function.
+4. `current_user` and `PUBLIC` have no `CREATE` on application schemas, no unexpected `pg_default_acl` grants, and `current_user` has no privileges on unrelated application tables (such as `profiles`).
+5. All 12 protected tables have RLS enabled (`relrowsecurity = true`), `SELECT` only for `current_user` (zero `INSERT`/`UPDATE`/`DELETE`/`TRUNCATE`/`REFERENCES`/`TRIGGER`), and zero privileges for `PUBLIC`.
+6. `current_user` has `EXECUTE` on the 5 public `editorial_*` functions (and `PUBLIC`/`anon`/`authenticated` do not), and nobody has `EXECUTE` on the internal helpers.
+7. `pg_policies` on all 12 protected tables contains only the exact 12 `*_publisher_select` policies and 11 `*_select_published` policies (zero `PUBLIC`-targeted, `RESTRICTIVE`, `FOR ALL`, or weakened policies).
