@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { cn } from "@/lib/utils";
 
 import { formatDifficultyLabel, getScriptMetadata, getScriptTextClass } from "../lib/scripts";
@@ -15,7 +17,7 @@ export function CategoryCard({ category, activeScript, index }: CategoryCardProp
   const displayOrder = String(index + 1).padStart(2, "0");
 
   return (
-    <article className="flex flex-col justify-between rounded-sm border border-neutral-300 bg-white p-5">
+    <article className="flex min-h-44 flex-col justify-between rounded-sm border border-neutral-300 bg-white p-5">
       <div>
         <div className="flex items-center justify-between gap-2 border-b border-neutral-200 pb-3">
           <span className="text-xs font-semibold tracking-wider text-neutral-600">
@@ -54,7 +56,16 @@ export function CategoryCard({ category, activeScript, index }: CategoryCardProp
 
       <div className="mt-5 flex items-center justify-between border-t border-neutral-200 pt-3 text-xs text-neutral-600">
         <span>{category.slug}</span>
-        <span className="font-medium text-black">{scriptMeta.label}</span>
+        {category.slug === "punjabi-alphabet" ? (
+          <Link
+            href="/learn/alphabets"
+            className="inline-flex min-h-8 items-center rounded-sm border border-black bg-brand px-2.5 py-1 font-semibold text-black hover:bg-[#93e60d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+          >
+            Open Alphabet
+          </Link>
+        ) : (
+          <span className="font-medium text-black">{scriptMeta.label}</span>
+        )}
       </div>
     </article>
   );

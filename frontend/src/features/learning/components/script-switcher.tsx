@@ -18,7 +18,11 @@ export function ScriptSwitcher({ activeScript, onChange }: ScriptSwitcherProps) 
             key={script.id}
             type="button"
             aria-pressed={isActive}
-            onClick={() => onChange(script.id)}
+            onClick={() => {
+              if (!isActive) {
+                onChange(script.id);
+              }
+            }}
             className={cn(
               "inline-flex min-h-11 items-center gap-2.5 rounded-sm border px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black",
               isActive

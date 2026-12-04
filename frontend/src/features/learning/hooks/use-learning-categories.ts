@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ApiClientError } from "@/lib/api-client";
 import type { PaginationMeta } from "@/types/api";
@@ -8,17 +8,25 @@ import type { PaginationMeta } from "@/types/api";
 import { fetchLearningCategories } from "../lib/learning-api";
 import type { DifficultyLevel, LearningCategory, PunjabiScript } from "../types/learning";
 
-interface UseLearningCategoriesState {
+interface CachedCategoryResult {
   categories: LearningCategory[];
   pagination: PaginationMeta | null;
+}
+
+interface UseLearningCategoriesState extends CachedCategoryResult {
   isLoading: boolean;
   errorMessage: string | null;
+}
+
+function buildCacheKey(script: PunjabiScript, difficulty: DifficultyLevel | "all"): string {
+  return `${script}:${difficulty}`;
 }
 
 export function useLearningCategories(
   script: PunjabiScript,
   difficulty: DifficultyLevel | "all",
 ) {
+  const cacheRef = useRef<Map<string, CachedCategoryResult>>(new Map());
   const [reloadToken, setReloadToken] = useState(0);
   const [state, setState] = useState<UseLearningCategoriesState>({
     categories: [],
@@ -28,10 +36,23 @@ export function useLearningCategories(
   });
 
   const reload = useCallback(() => {
+    cacheRef.current.delete(buildCacheKey(script, difficulty));
     setReloadToken((prev) => prev + 1);
-  }, []);
+  }, [script, difficulty]);
 
   useEffect(() => {
+    const cacheKey = buildCacheKey(script, difficulty);
+    const cached = cacheRef.current.get(cacheKey);
+    if (cached) {
+      setState({
+        categories: cached.categories,
+        pagination: cached.pagination,
+        isLoading: false,
+        errorMessage: null,
+      });
+      return;
+    }
+
     const controller = new AbortController();
 
     async function loadCategories() {
@@ -56,9 +77,14 @@ export function useLearningCategories(
           return;
         }
 
-        setState({
+        const result: CachedCategoryResult = {
           categories: response.data,
           pagination: response.meta.pagination ?? null,
+        };
+        cacheRef.current.set(cacheKey, result);
+
+        setState({
+          ...result,
           isLoading: false,
           errorMessage: null,
         });

@@ -1,18 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 
 import { useLearningCategories } from "../hooks/use-learning-categories";
-import {
-  DEFAULT_PUNJABI_SCRIPT,
-  DIFFICULTY_OPTIONS,
-  getScriptMetadata,
-} from "../lib/scripts";
+import { DEFAULT_PUNJABI_SCRIPT, getScriptMetadata } from "../lib/scripts";
 import type { DifficultyLevel, PunjabiScript } from "../types/learning";
 import { CategoryCard } from "./category-card";
+import { DifficultyFilter } from "./difficulty-filter";
 import { ScriptSwitcher } from "./script-switcher";
 
 export function KidsZoneCategoriesView() {
@@ -41,6 +38,15 @@ export function KidsZoneCategoriesView() {
           Choose a Punjabi script below to explore published Kids Zone topics designed for young
           learners.
         </p>
+
+        <div>
+          <Link
+            href="/learn/alphabets"
+            className="inline-flex min-h-11 items-center justify-center rounded-sm border border-black bg-brand px-4 py-2 text-sm font-semibold text-black hover:bg-[#93e60d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+          >
+            Explore Punjabi Alphabet
+          </Link>
+        </div>
 
         <div className="border-4 border-double border-neutral-300 bg-neutral-100 p-4 sm:p-5">
           <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
@@ -73,48 +79,26 @@ export function KidsZoneCategoriesView() {
           <p className="text-xs font-semibold tracking-wide text-neutral-700 uppercase">
             Difficulty Level
           </p>
-          <div role="group" aria-label="Filter by difficulty level" className="flex flex-wrap gap-2">
-            {DIFFICULTY_OPTIONS.map((option) => {
-              const isSelected = difficulty === option.value;
-              return (
-                <button
-                  key={option.value}
-                  type="button"
-                  aria-pressed={isSelected}
-                  onClick={() => setDifficulty(option.value)}
-                  className={cn(
-                    "min-h-11 rounded-sm border px-3.5 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black",
-                    isSelected
-                      ? "border-black bg-black text-white"
-                      : "border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-100 hover:text-black",
-                  )}
-                >
-                  {option.label}
-                </button>
-              );
-            })}
-          </div>
+          <DifficultyFilter value={difficulty} onChange={setDifficulty} />
         </div>
       </div>
 
       <div className="mt-8" aria-live="polite">
         {isLoading ? (
-          <div
-            role="status"
-            aria-busy="true"
-            aria-label="Loading learning categories"
-            className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
-          >
-            {[0, 1, 2].map((slot) => (
-              <div
-                key={slot}
-                className="h-44 rounded-sm border border-neutral-200 bg-neutral-100 p-5"
-              >
-                <div className="h-4 w-20 bg-neutral-200" />
-                <div className="mt-5 h-6 w-3/4 bg-neutral-200" />
-                <div className="mt-3 h-4 w-full bg-neutral-200" />
-              </div>
-            ))}
+          <div role="status" aria-busy="true" aria-label="Loading learning categories">
+            <div className="mb-4 h-5 w-64 bg-neutral-200" />
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {[0, 1, 2].map((slot) => (
+                <div
+                  key={slot}
+                  className="min-h-44 rounded-sm border border-neutral-200 bg-neutral-100 p-5"
+                >
+                  <div className="h-4 w-20 bg-neutral-200" />
+                  <div className="mt-5 h-6 w-3/4 bg-neutral-200" />
+                  <div className="mt-3 h-4 w-full bg-neutral-200" />
+                </div>
+              ))}
+            </div>
           </div>
         ) : errorMessage ? (
           <div

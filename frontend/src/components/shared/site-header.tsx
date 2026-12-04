@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 const navItems = [
   { href: "/", label: "Home" },
   { href: "/learn", label: "Kids Zone" },
+  { href: "/learn/alphabets", label: "Alphabets" },
 ] as const;
 
 export function SiteHeader() {
@@ -30,7 +31,9 @@ export function SiteHeader() {
         <nav aria-label="Main navigation" className="flex items-center gap-6">
           {navItems.map((item) => {
             const isActive =
-              item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+              item.href === "/" || item.href === "/learn"
+                ? pathname === item.href
+                : pathname.startsWith(item.href);
 
             return (
               <Link

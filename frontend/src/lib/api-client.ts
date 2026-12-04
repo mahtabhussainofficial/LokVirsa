@@ -1,15 +1,22 @@
 import { getPublicEnv } from "@/lib/env";
-import type { ApiErrorResponse, ApiResponse } from "@/types/api";
+import type { ApiErrorDetail, ApiErrorResponse, ApiResponse } from "@/types/api";
 
 export class ApiClientError extends Error {
   readonly status: number;
   readonly code: string;
+  readonly details: readonly ApiErrorDetail[];
 
-  constructor(message: string, status: number, code: string) {
+  constructor(
+    message: string,
+    status: number,
+    code: string,
+    details: readonly ApiErrorDetail[] = [],
+  ) {
     super(message);
     this.name = "ApiClientError";
     this.status = status;
     this.code = code;
+    this.details = details;
   }
 }
 
@@ -19,8 +26,9 @@ export class ApiClientError extends Error {
  */
 export async function apiGet<T>(path: string, init?: RequestInit): Promise<ApiResponse<T>> {
   const { apiBaseUrl } = getPublicEnv();
+  const normalizedBaseUrl = apiBaseUrl.replace(/\/+$/, "");
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  const response = await fetch(`${apiBaseUrl}${normalizedPath}`, {
+  const response = await fetch(`${normalizedBaseUrl}${normalizedPath}`, {
     ...init,
     method: "GET",
     headers: {
@@ -41,6 +49,7 @@ export async function apiGet<T>(path: string, init?: RequestInit): Promise<ApiRe
       errorBody?.error?.message ?? "Request failed.",
       response.status,
       errorBody?.error?.code ?? "HTTP_ERROR",
+      errorBody?.error?.details ?? [],
     );
   }
 
