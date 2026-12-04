@@ -1,5 +1,12 @@
+export interface PaginationMeta {
+  limit: number;
+  offset: number;
+  total: number;
+}
+
 export interface ResponseMeta {
   request_id?: string | null;
+  pagination?: PaginationMeta | null;
 }
 
 export interface ApiResponse<T> {

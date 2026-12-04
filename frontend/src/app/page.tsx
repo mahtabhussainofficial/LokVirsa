@@ -1,7 +1,5 @@
 import Link from "next/link";
 
-import { Button } from "@/components/ui/button";
-
 const supportedScripts = [
   {
     name: "Shahmukhi",
@@ -44,9 +42,12 @@ export default function HomePage() {
         </p>
 
         <div className="flex flex-wrap items-center gap-3 pt-2">
-          <Button type="button" variant="primary" aria-disabled="true" disabled>
-            Learning Modules Coming Soon
-          </Button>
+          <Link
+            href="/learn"
+            className="inline-flex min-h-11 items-center justify-center rounded-md border border-black bg-brand px-5 py-2.5 text-sm font-semibold text-black transition-colors hover:bg-[#93e60d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+          >
+            Explore Kids Zone
+          </Link>
           <Link
             href="#supported-scripts"
             className="inline-flex min-h-11 items-center justify-center rounded-md border border-neutral-300 bg-white px-5 py-2.5 text-sm font-semibold text-black hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
