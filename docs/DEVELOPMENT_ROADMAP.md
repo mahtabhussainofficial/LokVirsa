@@ -73,7 +73,9 @@ This document defines the phased, iterative development plan for **LokVirsa**. I
   - **Seed commands (run from `backend/`):**
     - Dry-run validation (no DB writes): `.\.venv\Scripts\python.exe -m app.modules.learning.seed.cli --dry-run`
     - Apply drafts transactionally: `.\.venv\Scripts\python.exe -m app.modules.learning.seed.cli --apply`
-- **Next:** Human Punjabi linguistic review before deliberate publishing, followed by learner progress tracking, stories/media playback, and interactive games.
+- **Phase 6D (Structured Lessons Foundation):**
+  - **Completed Part 6D-A:** Added `Lesson`, `LessonScript`, `LessonStep`, `LessonStepType`, and Alembic migration `20261204_0003` with `SELECT`-only RLS enforcing published lessons and published step targets.
+  - **Next (Part 6D-B):** Read-only public endpoints `/api/v1/learning/lessons` and `/api/v1/learning/lessons/{lesson_id}`, followed by learner progress tracking, stories/media playback, and interactive games.
 
 ---
 

@@ -86,4 +86,4 @@ def test_alembic_config_and_script_directory_load_cleanly() -> None:
     config.set_main_option("script_location", str(backend_dir / "alembic"))
     script = ScriptDirectory.from_config(config)
 
-    assert script.get_heads() == ["20261202_0002"]
+    assert script.get_heads() == ["20261204_0003"]

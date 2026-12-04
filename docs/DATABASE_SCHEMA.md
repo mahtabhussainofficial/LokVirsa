@@ -48,9 +48,13 @@ To support multi-script Punjabi learning (**Shahmukhi**, **Gurmukhi**, **Roman P
 - **`public.example_sentences` + `public.example_sentence_scripts`:**
   - Core `example_sentences` links to `vocabulary_words(id)` (`ON DELETE CASCADE`) with `difficulty_level`, `sort_order`, `english_translation`, optional `audio_path`, `is_published`, and timestamps.
   - Child `example_sentence_scripts` stores `(sentence_id, script, sentence_text, pronunciation_note)` with `UNIQUE (sentence_id, script)`.
+- **`public.lessons` + `public.lesson_scripts` + `public.lesson_steps` (Phase 6D-A):**
+  - Core `lessons` groups ordered learning steps under `learning_categories(id)` (`ON DELETE RESTRICT`) with `slug` (unique), `difficulty_level` (`public.difficulty_level` reused), `sort_order`, `estimated_minutes`, `is_published` (`false` default), and timestamps.
+  - Child `lesson_scripts` stores `(lesson_id, script, title, summary)` with `UNIQUE (lesson_id, script)` reusing `public.punjabi_script`.
+  - Child `lesson_steps` stores `(lesson_id, step_order, step_type, letter_id, word_id, sentence_id)` with `UNIQUE (lesson_id, step_order)` and a `CHECK` constraint enforcing that `step_type` (`letter_intro`, `word_card`, `sentence_practice`) matches the single non-null content FK.
 
 ### 2.4 Future Learning Entities (Deferred)
-- **Lessons, Stories, Quizzes, Games, and Progress:** Future tables for structured lessons, animated stories, interactive games, and user-scoped `progress` will reference `learning_categories`, `alphabet_letters`, `vocabulary_words`, and `example_sentences` via foreign keys while keeping learning content strictly separate from user activity.
+- **Stories, Quizzes, Games, and Progress:** Future tables for animated stories, interactive games, and user-scoped `progress` (referencing `lessons.id`) will build on these foundations while keeping learning content strictly separate from user activity.
 
 ---
 
@@ -88,9 +92,9 @@ Per [AGENTS.md](../AGENTS.md), database security is enforced at multiple layers:
 3. **User-Scoped Data Protection:**
    - Users may only read and update their own `profile` and `progress` records (verified via `auth.uid()` or backend-enforced authorization).
    - No user can access or modify another user's private progress or account data.
-4. **Public vs. Restricted Content (Kids Zone Learning Tables):**
-   - Published learning content (`is_published = true`) in `learning_categories`, `alphabet_letters`, `vocabulary_words`, and `example_sentences` is readable (`SELECT`) by `anon` and `authenticated`.
-   - Child `*_scripts` tables enforce `SELECT` visibility via `EXISTS` checks against their parent's `is_published = true` flag so draft translations are never exposed.
+4. **Public vs. Restricted Content (Kids Zone Learning & Lessons Tables):**
+   - Published learning content (`is_published = true`) in `learning_categories`, `alphabet_letters`, `vocabulary_words`, `example_sentences`, and `lessons` is readable (`SELECT`) by `anon` and `authenticated`.
+   - Child `*_scripts` tables enforce `SELECT` visibility via `EXISTS` checks against their parent's `is_published = true` flag; `lesson_steps` enforces `EXISTS` checks on **both** `lessons.is_published = true` and the referenced target (`alphabet_letters`, `vocabulary_words`, or `example_sentences`) `is_published = true`.
    - Draft/unpublished content (`is_published = false`) and all write mutations (`INSERT`, `UPDATE`, `DELETE`) have no permissive policies or grants for `anon` or `authenticated`.
 5. **Backend Authority & Role Switching:**
    - Never rely on frontend checks alone for authorization.

@@ -33,7 +33,7 @@ def test_learning_migration_offline_sql_upgrade_and_downgrade(
     try:
         cfg = _get_alembic_config()
         script = ScriptDirectory.from_config(cfg)
-        assert script.get_heads() == ["20261202_0002"]
+        assert script.get_heads() == ["20261204_0003"]
 
         upgrade_buf = io.StringIO()
         with redirect_stdout(upgrade_buf):
