@@ -2,6 +2,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
 
+from app.modules.learning.lesson_models import LessonStepType
 from app.modules.learning.models import DifficultyLevel
 from app.modules.profiles.models import PunjabiScript
 
@@ -101,3 +102,42 @@ class VocabularyWordDetailResponse(VocabularyWordSummaryResponse):
     """Detailed Kids Zone vocabulary word including published example sentences."""
 
     example_sentences: list[ExampleSentenceResponse]
+
+
+class LessonScriptContent(BaseModel):
+    """Script-specific title and summary for a Kids Zone lesson."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    script: PunjabiScript
+    title: str
+    summary: str | None
+
+
+class LessonSummaryResponse(BaseModel):
+    """Public Kids Zone lesson summary response."""
+
+    id: UUID
+    category_id: UUID
+    slug: str
+    difficulty_level: DifficultyLevel
+    sort_order: int
+    estimated_minutes: int
+    content: LessonScriptContent | None
+
+
+class LessonStepResponse(BaseModel):
+    """Ordered Kids Zone lesson step referencing a published letter, word, or sentence."""
+
+    id: UUID
+    step_order: int
+    step_type: LessonStepType
+    letter: AlphabetLetterResponse | None = None
+    word: VocabularyWordSummaryResponse | None = None
+    sentence: ExampleSentenceResponse | None = None
+
+
+class LessonDetailResponse(LessonSummaryResponse):
+    """Detailed Kids Zone lesson including ordered published steps."""
+
+    steps: list[LessonStepResponse]

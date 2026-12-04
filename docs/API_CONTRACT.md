@@ -114,9 +114,26 @@ The following examples illustrate naming and structural conventions only and do 
 
 - **System Health:** `GET /api/v1/health` — Basic readiness check for deployment monitoring.
 - **User Profile:** `GET /api/v1/profiles/me` — Retrieve current authenticated user's profile and script preference.
-- **Categories:** `GET /api/v1/categories` — List available learning categories.
-- **Lessons / Content:** `GET /api/v1/lessons` / `GET /api/v1/lessons/{id}` — Browse or view lessons (supporting optional script filter).
-- **Progress:** `POST /api/v1/progress` — Record completion or milestone for a lesson or game.
+- **Categories:** `GET /api/v1/learning/categories` — List published learning categories (`script`, `difficulty_level`, `limit`, `offset`).
+- **Alphabets & Vocabulary:** `GET /api/v1/learning/alphabets`, `GET /api/v1/learning/words`, `GET /api/v1/learning/words/{word_id}` — Browse published alphabet letters, vocabulary words, and published example sentences.
+- **Lessons (Phase 6D-B):** `GET /api/v1/learning/lessons` and `GET /api/v1/learning/lessons/{lesson_id}` — Browse published structured lessons and ordered steps.
+- **Progress:** `POST /api/v1/progress` — Record completion or milestone for a lesson or game (planned).
+
+### 7.1 Public Read-Only Lesson Endpoints (Phase 6D-B)
+
+- **`GET /api/v1/learning/lessons`**
+  - **Query Parameters:**
+    - `script` (`shahmukhi` | `gurmukhi` | `roman`, default `shahmukhi`)
+    - `category_id` (optional `UUID`)
+    - `difficulty_level` (optional `beginner` | `intermediate` | `advanced`)
+    - `limit` (integer `1..100`, default `20`), `offset` (integer `>= 0`, default `0`)
+  - **Behavior:** Returns `ApiResponse[list[LessonSummaryResponse]]` with `meta.pagination` (`limit`, `offset`, `total`), ordered deterministically by `(category_id, sort_order, id)`. Returns `is_published = true` lessons only; if the requested `lesson_scripts` translation is missing, `content` is `null`.
+
+- **`GET /api/v1/learning/lessons/{lesson_id}`**
+  - **Path / Query Parameters:** `lesson_id` (`UUID`), `script` (`shahmukhi` | `gurmukhi` | `roman`, default `shahmukhi`)
+  - **Behavior:** Returns `ApiResponse[LessonDetailResponse]` containing lesson metadata, localized `content` (or `null`), and `steps` ordered by `(step_order, id)`. Each step includes `letter` (`letter_intro`), `word` (`word_card`), or `sentence` (`sentence_practice`) with localized `content` (or `null` if unavailable). Steps referencing unpublished targets are excluded, and draft or non-existent lessons return `404` (`LESSON_NOT_FOUND`).
+
+- **Security & RLS Assumptions:** Both endpoints use `get_public_db_session` (`SET LOCAL ROLE anon` inside a transaction), enforce PostgreSQL `SELECT`-only RLS policies on `lessons`, `lesson_scripts`, and `lesson_steps`, and expose no public `POST`, `PUT`, `PATCH`, or `DELETE` routes.
 
 ---
 

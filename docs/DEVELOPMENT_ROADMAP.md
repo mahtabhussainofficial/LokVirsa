@@ -75,7 +75,8 @@ This document defines the phased, iterative development plan for **LokVirsa**. I
     - Apply drafts transactionally: `.\.venv\Scripts\python.exe -m app.modules.learning.seed.cli --apply`
 - **Phase 6D (Structured Lessons Foundation):**
   - **Completed Part 6D-A:** Added `Lesson`, `LessonScript`, `LessonStep`, `LessonStepType`, and Alembic migration `20261204_0003` with `SELECT`-only RLS enforcing published lessons and published step targets.
-  - **Next (Part 6D-B):** Read-only public endpoints `/api/v1/learning/lessons` and `/api/v1/learning/lessons/{lesson_id}`, followed by learner progress tracking, stories/media playback, and interactive games.
+  - **Completed Part 6D-B:** Exposed read-only public endpoints `GET /api/v1/learning/lessons` and `GET /api/v1/learning/lessons/{lesson_id}` using `get_public_db_session` (`SET LOCAL ROLE anon`), batched step loading (no N+1 queries), and published-target filtering.
+  - **Next:** Learner progress tracking, stories/media playback, and interactive games.
 
 ---
 

@@ -10,12 +10,16 @@ from app.modules.learning.models import DifficultyLevel
 from app.modules.learning.schemas import (
     AlphabetLetterResponse,
     LearningCategoryResponse,
+    LessonDetailResponse,
+    LessonSummaryResponse,
     VocabularyWordDetailResponse,
     VocabularyWordSummaryResponse,
 )
 from app.modules.learning.service import (
     get_alphabets,
     get_categories,
+    get_lesson_detail,
+    get_lessons,
     get_word_detail,
     get_words,
 )
@@ -131,6 +135,58 @@ async def read_learning_word_detail(
 ) -> ApiResponse[VocabularyWordDetailResponse]:
     """Return a single published vocabulary word with its published example sentences."""
     detail = await get_word_detail(session, word_id=word_id, script=script)
+    request_id = getattr(request.state, "request_id", None)
+    return ApiResponse(
+        data=detail,
+        meta=ResponseMeta(request_id=request_id),
+    )
+
+
+@router.get(
+    "/lessons",
+    response_model=ApiResponse[list[LessonSummaryResponse]],
+    status_code=status.HTTP_200_OK,
+    summary="List published structured lessons",
+)
+async def read_learning_lessons(
+    request: Request,
+    session: Annotated[AsyncSession, Depends(get_public_db_session)],
+    script: Annotated[PunjabiScript, Query()] = PunjabiScript.SHAHMUKHI,
+    category_id: Annotated[UUID | None, Query()] = None,
+    difficulty_level: Annotated[DifficultyLevel | None, Query()] = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> ApiResponse[list[LessonSummaryResponse]]:
+    """Return paginated published Kids Zone structured lessons."""
+    items, pagination = await get_lessons(
+        session,
+        script=script,
+        category_id=category_id,
+        difficulty_level=difficulty_level,
+        limit=limit,
+        offset=offset,
+    )
+    request_id = getattr(request.state, "request_id", None)
+    return ApiResponse(
+        data=items,
+        meta=ResponseMeta(request_id=request_id, pagination=pagination),
+    )
+
+
+@router.get(
+    "/lessons/{lesson_id}",
+    response_model=ApiResponse[LessonDetailResponse],
+    status_code=status.HTTP_200_OK,
+    summary="Get published structured lesson detail",
+)
+async def read_learning_lesson_detail(
+    request: Request,
+    lesson_id: UUID,
+    session: Annotated[AsyncSession, Depends(get_public_db_session)],
+    script: Annotated[PunjabiScript, Query()] = PunjabiScript.SHAHMUKHI,
+) -> ApiResponse[LessonDetailResponse]:
+    """Return a single published lesson with its ordered published steps."""
+    detail = await get_lesson_detail(session, lesson_id=lesson_id, script=script)
     request_id = getattr(request.state, "request_id", None)
     return ApiResponse(
         data=detail,

@@ -1,8 +1,9 @@
 from uuid import UUID
 
-from sqlalchemy import and_, func, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.learning.lesson_models import Lesson, LessonScript, LessonStep, LessonStepType
 from app.modules.learning.models import (
     AlphabetLetter,
     AlphabetLetterScript,
@@ -184,3 +185,155 @@ async def get_published_word_detail(
     )
     sentence_rows = list((await session.execute(sentences_stmt)).all())
     return word_row[0], word_row[1], [(row[0], row[1]) for row in sentence_rows]
+
+
+LessonStepDetailRow = tuple[
+    LessonStep,
+    AlphabetLetter | None,
+    AlphabetLetterScript | None,
+    VocabularyWord | None,
+    VocabularyWordScript | None,
+    ExampleSentence | None,
+    ExampleSentenceScript | None,
+]
+
+
+async def list_published_lessons(
+    session: AsyncSession,
+    *,
+    script: PunjabiScript,
+    category_id: UUID | None,
+    difficulty_level: DifficultyLevel | None,
+    limit: int,
+    offset: int,
+) -> tuple[list[tuple[Lesson, LessonScript | None]], int]:
+    """Fetch published lessons with optional category/difficulty filters and total count."""
+    filters = [Lesson.is_published.is_(True)]
+    if category_id is not None:
+        filters.append(Lesson.category_id == category_id)
+    if difficulty_level is not None:
+        filters.append(Lesson.difficulty_level == difficulty_level)
+
+    total_stmt = select(func.count(Lesson.id)).where(*filters)
+    total = int((await session.execute(total_stmt)).scalar_one())
+
+    stmt = (
+        select(Lesson, LessonScript)
+        .outerjoin(
+            LessonScript,
+            and_(
+                LessonScript.lesson_id == Lesson.id,
+                LessonScript.script == script,
+            ),
+        )
+        .where(*filters)
+        .order_by(Lesson.category_id.asc(), Lesson.sort_order.asc(), Lesson.id.asc())
+        .limit(limit)
+        .offset(offset)
+    )
+    rows = list((await session.execute(stmt)).all())
+    return [(row[0], row[1]) for row in rows], total
+
+
+async def get_published_lesson_detail(
+    session: AsyncSession,
+    *,
+    lesson_id: UUID,
+    script: PunjabiScript,
+) -> tuple[Lesson, LessonScript | None, list[LessonStepDetailRow]] | None:
+    """Fetch a published lesson and its ordered published-target steps in two queries."""
+    lesson_stmt = (
+        select(Lesson, LessonScript)
+        .outerjoin(
+            LessonScript,
+            and_(
+                LessonScript.lesson_id == Lesson.id,
+                LessonScript.script == script,
+            ),
+        )
+        .where(Lesson.id == lesson_id, Lesson.is_published.is_(True))
+    )
+    lesson_row = (await session.execute(lesson_stmt)).first()
+    if lesson_row is None:
+        return None
+
+    steps_stmt = (
+        select(
+            LessonStep,
+            AlphabetLetter,
+            AlphabetLetterScript,
+            VocabularyWord,
+            VocabularyWordScript,
+            ExampleSentence,
+            ExampleSentenceScript,
+        )
+        .outerjoin(
+            AlphabetLetter,
+            and_(
+                AlphabetLetter.id == LessonStep.letter_id,
+                AlphabetLetter.is_published.is_(True),
+            ),
+        )
+        .outerjoin(
+            AlphabetLetterScript,
+            and_(
+                AlphabetLetterScript.letter_id == AlphabetLetter.id,
+                AlphabetLetterScript.script == script,
+            ),
+        )
+        .outerjoin(
+            VocabularyWord,
+            and_(
+                VocabularyWord.id == LessonStep.word_id,
+                VocabularyWord.is_published.is_(True),
+            ),
+        )
+        .outerjoin(
+            VocabularyWordScript,
+            and_(
+                VocabularyWordScript.word_id == VocabularyWord.id,
+                VocabularyWordScript.script == script,
+            ),
+        )
+        .outerjoin(
+            ExampleSentence,
+            and_(
+                ExampleSentence.id == LessonStep.sentence_id,
+                ExampleSentence.is_published.is_(True),
+            ),
+        )
+        .outerjoin(
+            ExampleSentenceScript,
+            and_(
+                ExampleSentenceScript.sentence_id == ExampleSentence.id,
+                ExampleSentenceScript.script == script,
+            ),
+        )
+        .where(
+            LessonStep.lesson_id == lesson_id,
+            or_(
+                and_(
+                    LessonStep.step_type == LessonStepType.LETTER_INTRO,
+                    AlphabetLetter.id.is_not(None),
+                ),
+                and_(
+                    LessonStep.step_type == LessonStepType.WORD_CARD,
+                    VocabularyWord.id.is_not(None),
+                ),
+                and_(
+                    LessonStep.step_type == LessonStepType.SENTENCE_PRACTICE,
+                    ExampleSentence.id.is_not(None),
+                ),
+            ),
+        )
+        .order_by(LessonStep.step_order.asc(), LessonStep.id.asc())
+    )
+    step_rows = list((await session.execute(steps_stmt)).all())
+    return (
+        lesson_row[0],
+        lesson_row[1],
+        [
+            (row[0], row[1], row[2], row[3], row[4], row[5], row[6])
+            for row in step_rows
+        ],
+    )
