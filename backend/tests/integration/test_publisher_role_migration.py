@@ -8,16 +8,19 @@ from alembic.config import Config
 from alembic.script import ScriptDirectory
 from app.core.config import get_settings
 
-_RW_TABLES: tuple[str, ...] = (
+_PARENT_TABLES: tuple[str, ...] = (
     "learning_categories",
-    "learning_category_scripts",
     "alphabet_letters",
-    "alphabet_letter_scripts",
     "vocabulary_words",
-    "vocabulary_word_scripts",
     "example_sentences",
-    "example_sentence_scripts",
     "lessons",
+)
+
+_SCRIPT_TABLES: tuple[str, ...] = (
+    "learning_category_scripts",
+    "alphabet_letter_scripts",
+    "vocabulary_word_scripts",
+    "example_sentence_scripts",
     "lesson_scripts",
 )
 
@@ -53,16 +56,31 @@ def test_publisher_role_migration_offline_sql_upgrade_and_downgrade(
 
         assert "CREATE ROLE lokvirsa_publisher" in upgrade_sql
         assert "NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOINHERIT" in upgrade_sql
+        assert "existing_unsafe" in upgrade_sql
         assert "GRANT USAGE ON SCHEMA public TO lokvirsa_publisher;" in upgrade_sql
         assert "FOR ALL" not in upgrade_sql
         assert "FOR DELETE" not in upgrade_sql
         assert "TO anon" not in upgrade_sql
         assert "TO authenticated" not in upgrade_sql
 
-        for table in _RW_TABLES:
-            assert f"GRANT SELECT, UPDATE ON TABLE public.{table} TO lokvirsa_publisher;" in (
-                upgrade_sql
+        for table in _PARENT_TABLES:
+            assert f"GRANT SELECT ON TABLE public.{table} TO lokvirsa_publisher;" in upgrade_sql
+            assert (
+                f"GRANT UPDATE (is_published, updated_at) ON TABLE public.{table} "
+                "TO lokvirsa_publisher;" in upgrade_sql
             )
+            assert f"GRANT SELECT, UPDATE ON TABLE public.{table}" not in upgrade_sql
+            assert f"CREATE POLICY {table}_publisher_select" in upgrade_sql
+            assert f"CREATE POLICY {table}_publisher_update" in upgrade_sql
+
+        for table in _SCRIPT_TABLES:
+            assert f"GRANT SELECT ON TABLE public.{table} TO lokvirsa_publisher;" in upgrade_sql
+            assert (
+                "GRANT UPDATE (review_status, is_published, review_notes, reviewed_by, "
+                f"reviewed_at, updated_at) ON TABLE public.{table} TO lokvirsa_publisher;"
+                in upgrade_sql
+            )
+            assert f"GRANT SELECT, UPDATE ON TABLE public.{table}" not in upgrade_sql
             assert f"CREATE POLICY {table}_publisher_select" in upgrade_sql
             assert f"CREATE POLICY {table}_publisher_update" in upgrade_sql
 
@@ -92,17 +110,18 @@ def test_publisher_role_migration_offline_sql_upgrade_and_downgrade(
             "DROP POLICY IF EXISTS lesson_steps_publisher_select ON public.lesson_steps;"
             in downgrade_sql
         )
-        for table in _RW_TABLES:
+        for table in (*_PARENT_TABLES, *_SCRIPT_TABLES):
             assert f"DROP POLICY IF EXISTS {table}_publisher_update ON public.{table};" in (
                 downgrade_sql
             )
             assert f"DROP POLICY IF EXISTS {table}_publisher_select ON public.{table};" in (
                 downgrade_sql
             )
-            assert f"REVOKE SELECT, UPDATE ON TABLE public.{table} FROM lokvirsa_publisher;" in (
+            assert f"REVOKE SELECT ON TABLE public.{table} FROM lokvirsa_publisher;" in (
                 downgrade_sql
             )
         assert "REVOKE USAGE ON SCHEMA public FROM lokvirsa_publisher;" in downgrade_sql
-        assert "DROP ROLE lokvirsa_publisher;" in downgrade_sql
+        # Downgrade must never drop a potentially pre-existing role.
+        assert "DROP ROLE" not in downgrade_sql
     finally:
         get_settings.cache_clear()

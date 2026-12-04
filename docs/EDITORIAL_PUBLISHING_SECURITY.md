@@ -1,7 +1,7 @@
-# LokVirsa — Editorial Publishing Security & Least-Privilege Role Proposal
+# LokVirsa — Editorial Publishing Security & Least-Privilege Role
 
-> **Status:** Reviewed Security Proposal (Not Applied Automatically)  
-> **Aligned With:** [AGENTS.md](../AGENTS.md) and Phase 6E-4 (`app/modules/learning/publishing/`)
+> **Status:** Reviewed Security Architecture & Migration `20261205_0006`  
+> **Aligned With:** [AGENTS.md](../AGENTS.md) and Phase 6E-4/D1 (`app/modules/learning/publishing/`)
 
 ---
 
@@ -18,94 +18,44 @@
 
 ## 2. Least-Privilege Editorial Role (`lokvirsa_publisher`) — Migration `20261205_0006`
 
-Migration `20261205_0006_provision_lokvirsa_publisher_rls.py` provisions the non-superuser, non-`BYPASSRLS`, non-table-owner role `lokvirsa_publisher` (`NOLOGIN` by default so no password is stored in version control) with only the privileges genuinely needed:
-- `SELECT, UPDATE` on the 10 parent and script tables (`learning_categories`, `learning_category_scripts`, `alphabet_letters`, `alphabet_letter_scripts`, `vocabulary_words`, `vocabulary_word_scripts`, `example_sentences`, `example_sentence_scripts`, `lessons`, `lesson_scripts`)
-- `SELECT` only on `public.lesson_steps`
-- `SELECT, INSERT` only on `public.editorial_audit_logs` (append-only audit trail)
-- No `DELETE`, no `DDL`, and no access to `auth.*` or `public.profiles`.
+Migration `20261205_0006_provision_lokvirsa_publisher_rls.py` provisions `lokvirsa_publisher` (`NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOINHERIT`, failing closed if a pre-existing `lokvirsa_publisher` role has unsafe attributes):
 
+- **Parent tables** (`learning_categories`, `alphabet_letters`, `vocabulary_words`, `example_sentences`, `lessons`):
+  - `GRANT SELECT ON TABLE ...`
+  - `GRANT UPDATE (is_published, updated_at) ON TABLE ...` (content columns such as `slug`, `english_meaning`, `english_translation`, `category_id` are **not** updatable).
+- **Script translation tables** (`learning_category_scripts`, `alphabet_letter_scripts`, `vocabulary_word_scripts`, `example_sentence_scripts`, `lesson_scripts`):
+  - `GRANT SELECT ON TABLE ...`
+  - `GRANT UPDATE (review_status, is_published, review_notes, reviewed_by, reviewed_at, updated_at) ON TABLE ...` (translation text columns such as `title`, `character`, `word_text`, `sentence_text` are **not** updatable).
+- **`lesson_steps`:** `GRANT SELECT` only.
+- **`editorial_audit_logs`:** `GRANT SELECT, INSERT` only (no `UPDATE`, no `DELETE`, no `TRUNCATE`).
+- **Explicit RLS policies (23 total, no `FOR ALL`, no `DELETE`):**
+  - `<table>_publisher_select` (`FOR SELECT`) and `<table>_publisher_update` (`FOR UPDATE`) on each of the 10 parent/script tables.
+  - `lesson_steps_publisher_select` (`FOR SELECT`) on `lesson_steps`.
+  - `editorial_audit_logs_publisher_select` (`FOR SELECT`) and `editorial_audit_logs_publisher_insert` (`FOR INSERT`) on `editorial_audit_logs`.
+
+### Safe Provisioning & Downgrade Cleanup
 After reviewing and applying `20261205_0006`, an operator enables login and sets a strong secret out-of-band in Supabase:
 
 ```sql
 ALTER ROLE lokvirsa_publisher LOGIN PASSWORD '<strong-secret>';
 ```
 
-```sql
--- Proposal only — review before applying in Supabase SQL Editor / migration.
-DO $$
-BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'lokvirsa_publisher') THEN
-        CREATE ROLE lokvirsa_publisher LOGIN PASSWORD '<strong-secret>' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;
-    END IF;
-END
-$$;
-
-GRANT USAGE ON SCHEMA public TO lokvirsa_publisher;
-
-GRANT SELECT, UPDATE ON TABLE
-    public.learning_categories,
-    public.learning_category_scripts,
-    public.alphabet_letters,
-    public.alphabet_letter_scripts,
-    public.vocabulary_words,
-    public.vocabulary_word_scripts,
-    public.example_sentences,
-    public.example_sentence_scripts,
-    public.lessons,
-    public.lesson_scripts
-TO lokvirsa_publisher;
-
-GRANT SELECT ON TABLE public.lesson_steps TO lokvirsa_publisher;
-GRANT SELECT, INSERT ON TABLE public.editorial_audit_logs TO lokvirsa_publisher;
-```
-
-### Explicit Editorial RLS Policies (No `FOR ALL`)
-
-Because RLS is enabled on all 12 tables above, `lokvirsa_publisher` requires explicit per-operation RLS policies matching its exact grants (while `anon` and `authenticated` remain `SELECT`-only on published rows and have zero access to `editorial_audit_logs`):
-
-```sql
--- Repeat explicit SELECT + UPDATE policies for each of the 10 parent/script tables:
-CREATE POLICY lessons_editorial_select
-ON public.lessons
-FOR SELECT
-TO lokvirsa_publisher
-USING (true);
-
-CREATE POLICY lessons_editorial_update
-ON public.lessons
-FOR UPDATE
-TO lokvirsa_publisher
-USING (true)
-WITH CHECK (true);
-
--- Read-only step inspection for lesson validation:
-CREATE POLICY lesson_steps_editorial_select
-ON public.lesson_steps
-FOR SELECT
-TO lokvirsa_publisher
-USING (true);
-
--- Append-only editorial audit trail:
-CREATE POLICY editorial_audit_logs_editorial_select
-ON public.editorial_audit_logs
-FOR SELECT
-TO lokvirsa_publisher
-USING (true);
-
-CREATE POLICY editorial_audit_logs_editorial_insert
-ON public.editorial_audit_logs
-FOR INSERT
-TO lokvirsa_publisher
-WITH CHECK (true);
-```
+On `downgrade()`, `20261205_0006` drops the 23 `*_publisher_*` RLS policies and revokes all migration-owned column/table/schema grants, **preserving** the `lokvirsa_publisher` role itself so pre-existing or operator-managed role accounts are never dropped automatically. If complete role removal is desired after downgrade, an administrator may run `DROP ROLE IF EXISTS lokvirsa_publisher;` manually once all sessions/dependencies are cleared.
 
 ---
 
-## 3. Pre-Write Role Validation in CLI
+## 3. Audit Log Integrity & Trust Model
 
-Before executing any review, publish, or unpublish statement, `validate_publisher_role()` checks:
-1. `current_user NOT IN ('anon', 'authenticated')`
-2. `NOT pg_has_role(current_user, 'anon', 'member')` and `NOT pg_has_role(current_user, 'authenticated', 'member')`
-3. `has_table_privilege(current_user, ...)` for `SELECT, UPDATE` on all 10 parent/script tables, `SELECT` on `public.lesson_steps`, and `SELECT, INSERT` on `public.editorial_audit_logs`.
+- `lokvirsa_publisher` has `SELECT` and `INSERT` only on `public.editorial_audit_logs`; `UPDATE` and `DELETE` are never granted, and `anon`/`authenticated` have zero privileges.
+- **Trust limitation:** The `--actor` and `--reviewer` values recorded by the internal CLI are **operator-asserted identifiers** for accountability within a trusted operator environment. They are **not** cryptographically authenticated (until Phase 6F+ introduces role-gated admin JWT authentication).
 
-If any check fails, the CLI aborts before issuing writes and rolls back the transaction.
+---
+
+## 4. Pre-Write Role Validation in CLI
+
+Before executing any review, publish, or unpublish statement, `validate_publisher_role()` verifies:
+1. `current_user` is not `anon`, `authenticated`, or `service_role`, and has no inherited membership in `anon`, `authenticated`, `service_role`, or any `SUPERUSER`/`BYPASSRLS` role.
+2. `rolsuper`, `rolbypassrls`, `rolcreaterole`, and `rolcreatedb` are all `false`.
+3. `current_user` does not own any of the 12 protected tables.
+4. `current_user` has `SELECT` on all 12 tables, `INSERT` on `editorial_audit_logs`, workflow-column `UPDATE` on the 10 parent/script tables, and **no** `UPDATE` on forbidden content columns or `lesson_steps`, and **no** `DELETE` privileges.
+5. `pg_policies` contains the exact 23 expected `PERMISSIVE` policies targeting only `current_user` with expected `USING` / `WITH CHECK` expressions, and zero unexpected or weakened policies.

@@ -417,13 +417,18 @@ async def test_live_publisher_role_validation_with_publish_database_url() -> Non
                     role_name = await validate_publisher_role(session)
                 assert role_name not in {"", "anon", "authenticated"}
 
-                # Publisher role must not be able to DELETE audit logs.
-                with pytest.raises(SQLAlchemyError) as exc_del:
-                    async with conn.begin_nested():
-                        await conn.execute(
-                            text("DELETE FROM public.editorial_audit_logs WHERE actor = 'none'")
-                        )
-                assert getattr(getattr(exc_del.value, "orig", None), "sqlstate", None) == "42501"
+                # Publisher role must not be able to DELETE audit logs or UPDATE content columns.
+                for forbidden_stmt in (
+                    "DELETE FROM public.editorial_audit_logs WHERE actor = 'none'",
+                    "UPDATE public.lesson_scripts SET title = 'blocked' WHERE title = 'none'",
+                ):
+                    with pytest.raises(SQLAlchemyError) as exc_denied:
+                        async with conn.begin_nested():
+                            await conn.execute(text(forbidden_stmt))
+                    assert (
+                        getattr(getattr(exc_denied.value, "orig", None), "sqlstate", None)
+                        == "42501"
+                    )
             finally:
                 await tx.rollback()
     finally:

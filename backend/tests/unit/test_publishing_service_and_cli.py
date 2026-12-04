@@ -19,8 +19,13 @@ from app.modules.learning.models import (
 )
 from app.modules.learning.publishing.cli import build_parser, main
 from app.modules.learning.publishing.credentials import (
-    _REQUIRED_RLS_POLICIES,
-    _REQUIRED_TABLE_PRIVILEGES,
+    _EXPECTED_RLS_POLICIES,
+    _FORBIDDEN_UPDATE_COLUMNS,
+    _PARENT_TABLES,
+    _PARENT_UPDATE_COLUMNS,
+    _PROTECTED_TABLE_NAMES,
+    _SCRIPT_TABLES,
+    _SCRIPT_UPDATE_COLUMNS,
     PublishCredentialError,
     create_publish_engine,
     validate_publisher_role,
@@ -45,8 +50,58 @@ WORD_ID = UUID("550e8400-e29b-41d4-a716-446655440301")
 SENT_ID = UUID("550e8400-e29b-41d4-a716-446655440401")
 LESSON_ID = UUID("550e8400-e29b-41d4-a716-446655440501")
 
-_ALL_PRIVS_TRUE = (True,) * len(_REQUIRED_TABLE_PRIVILEGES)
-_ALL_POLICIES_COUNT = len(_REQUIRED_RLS_POLICIES)
+_N_TBL = len(_PROTECTED_TABLE_NAMES)
+_N_ACOL = (
+    len(_PARENT_TABLES) * len(_PARENT_UPDATE_COLUMNS)
+    + len(_SCRIPT_TABLES) * len(_SCRIPT_UPDATE_COLUMNS)
+)
+_N_FCOL = len(_FORBIDDEN_UPDATE_COLUMNS)
+
+
+def _valid_role_row(
+    role_name: str = "lokvirsa_publisher",
+    *,
+    rolsuper: bool = False,
+    rolbypassrls: bool = False,
+    rolcreaterole: bool = False,
+    rolcreatedb: bool = False,
+    has_unsafe_membership: bool = False,
+    owns_protected_table: bool = False,
+    can_insert_audit: bool = True,
+    can_update_steps: bool = False,
+    missing_select_idx: int | None = None,
+    missing_acol_idx: int | None = None,
+    excess_fcol_idx: int | None = None,
+    excess_del_idx: int | None = None,
+) -> tuple[object, ...]:
+    sels = [i != missing_select_idx for i in range(_N_TBL)]
+    acols = [i != missing_acol_idx for i in range(_N_ACOL)]
+    fcols = [i == excess_fcol_idx for i in range(_N_FCOL)]
+    dels = [i == excess_del_idx for i in range(_N_TBL)]
+    return (
+        role_name,
+        rolsuper,
+        rolbypassrls,
+        rolcreaterole,
+        rolcreatedb,
+        has_unsafe_membership,
+        owns_protected_table,
+        can_insert_audit,
+        can_update_steps,
+        *sels,
+        *acols,
+        *fcols,
+        *dels,
+    )
+
+
+def _valid_policy_rows(role_name: str = "lokvirsa_publisher") -> list[tuple[object, ...]]:
+    rows: list[tuple[object, ...]] = []
+    for (tbl, pname), cmd in _EXPECTED_RLS_POLICIES.items():
+        qual = "true" if cmd in {"SELECT", "UPDATE"} else None
+        with_check = "true" if cmd in {"UPDATE", "INSERT"} else None
+        rows.append((tbl, pname, cmd, "PERMISSIVE", [role_name], qual, with_check))
+    return rows
 
 
 def _scalar_res(val: object) -> MagicMock:
@@ -79,107 +134,26 @@ def test_create_publish_engine_never_falls_back_to_runtime_database_url() -> Non
 @pytest.mark.parametrize(
     ("role_row", "expected_msg"),
     [
+        (_valid_role_row("anon", has_unsafe_membership=True), "disallowed role membership"),
         (
-            ("anon", True, False, False, False, False, _ALL_POLICIES_COUNT, *_ALL_PRIVS_TRUE),
-            "not permitted",
+            _valid_role_row("authenticated", has_unsafe_membership=True),
+            "disallowed role membership",
         ),
         (
-            (
-                "authenticated",
-                False,
-                True,
-                False,
-                False,
-                False,
-                _ALL_POLICIES_COUNT,
-                *_ALL_PRIVS_TRUE,
-            ),
-            "not permitted",
+            _valid_role_row("custom_auth_member", has_unsafe_membership=True),
+            "disallowed role membership",
         ),
-        (
-            (
-                "custom_auth_member",
-                False,
-                True,
-                False,
-                False,
-                False,
-                _ALL_POLICIES_COUNT,
-                *_ALL_PRIVS_TRUE,
-            ),
-            "not permitted",
-        ),
-        (
-            ("postgres", False, False, True, False, False, _ALL_POLICIES_COUNT, *_ALL_PRIVS_TRUE),
-            "superuser",
-        ),
-        (
-            (
-                "bypass_role",
-                False,
-                False,
-                False,
-                True,
-                False,
-                _ALL_POLICIES_COUNT,
-                *_ALL_PRIVS_TRUE,
-            ),
-            "BYPASSRLS",
-        ),
-        (
-            (
-                "table_owner",
-                False,
-                False,
-                False,
-                False,
-                True,
-                _ALL_POLICIES_COUNT,
-                *_ALL_PRIVS_TRUE,
-            ),
-            "owns protected content tables",
-        ),
-        (
-            (
-                "lokvirsa_publisher",
-                False,
-                False,
-                False,
-                False,
-                False,
-                _ALL_POLICIES_COUNT - 1,
-                *_ALL_PRIVS_TRUE,
-            ),
-            "missing required editorial RLS policies",
-        ),
-        (
-            (
-                "lokvirsa_reader",
-                False,
-                False,
-                False,
-                False,
-                False,
-                _ALL_POLICIES_COUNT,
-                False,
-                *_ALL_PRIVS_TRUE[1:],
-            ),
-            "lacks required",
-        ),
-        (
-            (
-                "lokvirsa_reader",
-                False,
-                False,
-                False,
-                False,
-                False,
-                _ALL_POLICIES_COUNT,
-                *_ALL_PRIVS_TRUE[:-1],
-                False,
-            ),
-            "editorial_audit_logs",
-        ),
+        (_valid_role_row("postgres", rolsuper=True), "excessive privileges"),
+        (_valid_role_row("bypass_role", rolbypassrls=True), "excessive privileges"),
+        (_valid_role_row("role_creator", rolcreaterole=True), "excessive privileges"),
+        (_valid_role_row("db_creator", rolcreatedb=True), "excessive privileges"),
+        (_valid_role_row("table_owner", owns_protected_table=True), "owns protected content"),
+        (_valid_role_row("no_audit", can_insert_audit=False), "audit-insert"),
+        (_valid_role_row("step_writer", can_update_steps=True), "lesson_steps"),
+        (_valid_role_row("missing_sel", missing_select_idx=0), "lacks required SELECT"),
+        (_valid_role_row("missing_col", missing_acol_idx=0), "workflow UPDATE"),
+        (_valid_role_row("content_editor", excess_fcol_idx=1), "excessive content UPDATE"),
+        (_valid_role_row("deleter", excess_del_idx=0), "DELETE privileges"),
     ],
 )
 async def test_validate_publisher_role_rejects_public_or_unprivileged_roles(
@@ -188,11 +162,56 @@ async def test_validate_publisher_role_rejects_public_or_unprivileged_roles(
 ) -> None:
     session = AsyncMock(spec=AsyncSession)
     session.in_transaction.return_value = True
-    res = MagicMock()
-    res.one_or_none.return_value = role_row
-    session.execute.return_value = res
+    role_res = MagicMock()
+    role_res.one_or_none.return_value = role_row
+    policy_res = MagicMock()
+    policy_res.all.return_value = _valid_policy_rows()
+    session.execute.side_effect = [role_res, policy_res]
 
     with pytest.raises(PublishCredentialError, match=expected_msg):
+        await validate_publisher_role(session)
+
+
+@pytest.mark.anyio
+async def test_validate_publisher_role_rejects_weakened_unexpected_or_missing_policies() -> None:
+    session = AsyncMock(spec=AsyncSession)
+    session.in_transaction.return_value = True
+
+    def _run_with_policies(policies: list[tuple[object, ...]]) -> None:
+        role_res = MagicMock()
+        role_res.one_or_none.return_value = _valid_role_row()
+        policy_res = MagicMock()
+        policy_res.all.return_value = policies
+        session.execute.side_effect = [role_res, policy_res]
+
+    # Missing a policy
+    _run_with_policies(_valid_policy_rows()[:-1])
+    with pytest.raises(PublishCredentialError, match="missing required RLS policies"):
+        await validate_publisher_role(session)
+
+    # Unexpected extra FOR ALL policy
+    extra = [
+        *_valid_policy_rows(),
+        ("lessons", "lessons_all", "ALL", "PERMISSIVE", ["lokvirsa_publisher"], "true", "true"),
+    ]
+    _run_with_policies(extra)
+    with pytest.raises(PublishCredentialError, match="Unexpected or mismatched RLS policy"):
+        await validate_publisher_role(session)
+
+    # Altered USING expression (e.g. false)
+    weakened = _valid_policy_rows()
+    tbl, pname, cmd, perm, roles, _qual, wc = weakened[0]
+    weakened[0] = (tbl, pname, cmd, perm, roles, "false", wc)
+    _run_with_policies(weakened)
+    with pytest.raises(PublishCredentialError, match="unexpected expression"):
+        await validate_publisher_role(session)
+
+    # Policy targeting multiple roles
+    multi_role = _valid_policy_rows()
+    tbl, pname, cmd, perm, _roles, qual, wc = multi_role[0]
+    multi_role[0] = (tbl, pname, cmd, perm, ["lokvirsa_publisher", "anon"], qual, wc)
+    _run_with_policies(multi_role)
+    with pytest.raises(PublishCredentialError, match="must target only"):
         await validate_publisher_role(session)
 
 
@@ -212,18 +231,11 @@ async def test_validate_publisher_role_fails_closed_when_role_metadata_missing()
 async def test_validate_publisher_role_accepts_editorial_role() -> None:
     session = AsyncMock(spec=AsyncSession)
     session.in_transaction.return_value = True
-    res = MagicMock()
-    res.one_or_none.return_value = (
-        "lokvirsa_publisher",
-        False,
-        False,
-        False,
-        False,
-        False,
-        _ALL_POLICIES_COUNT,
-        *_ALL_PRIVS_TRUE,
-    )
-    session.execute.return_value = res
+    role_res = MagicMock()
+    role_res.one_or_none.return_value = _valid_role_row()
+    policy_res = MagicMock()
+    policy_res.all.return_value = _valid_policy_rows()
+    session.execute.side_effect = [role_res, policy_res]
 
     role = await validate_publisher_role(session)
     assert role == "lokvirsa_publisher"
