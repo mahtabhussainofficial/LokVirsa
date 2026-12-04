@@ -1,0 +1,989 @@
+[
+  {
+    "logical_key": "word:water",
+    "category_slug": "basic-vocabulary",
+    "difficulty_level": "beginner",
+    "part_of_speech": "noun",
+    "english_meaning": "Water",
+    "ipa": "/pɑːɳiː/",
+    "needs_review": true,
+    "review_notes": "Confirm Shahmukhi/Gurmukhi spelling and child-friendly sentence.",
+    "scripts": {
+      "shahmukhi": {"word_text": "پانی", "starting_letter_key": "letter:shahmukhi:pey", "pronunciation_note": "paa-nee"},
+      "gurmukhi": {"word_text": "ਪਾਣੀ", "starting_letter_key": "letter:gurmukhi:pappa", "pronunciation_note": "paa-nee"},
+      "roman": {"word_text": "Paani", "starting_letter_key": null, "pronunciation_note": "paa-nee"}
+    },
+    "sentences": [
+      {
+        "logical_key": "sentence:water:1",
+        "sort_order": 1,
+        "difficulty_level": "beginner",
+        "english_translation": "Clean water is good to drink.",
+        "needs_review": true,
+        "scripts": {
+          "shahmukhi": {"sentence_text": "صاف پانی پینا چنگا ہوندا اے۔"},
+          "gurmukhi": {"sentence_text": "ਸਾਫ਼ ਪਾਣੀ ਪੀਣਾ ਚੰਗਾ ਹੁੰਦਾ ਹੈ।"},
+          "roman": {"sentence_text": "Saaf paani peena changa hunda hai."}
+        }
+      }
+    ]
+  },
+  {
+    "logical_key": "word:book",
+    "category_slug": "basic-vocabulary",
+    "difficulty_level": "beginner",
+    "part_of_speech": "noun",
+    "english_meaning": "Book",
+    "ipa": "/kɪt̪ɑːb/",
+    "needs_review": true,
+    "scripts": {
+      "shahmukhi": {"word_text": "کتاب", "starting_letter_key": "letter:shahmukhi:kaaf", "pronunciation_note": "ki-taab"},
+      "gurmukhi": {"word_text": "ਕਿਤਾਬ", "starting_letter_key": "letter:gurmukhi:kakka", "pronunciation_note": "ki-taab"},
+      "roman": {"word_text": "Kitaab", "starting_letter_key": null, "pronunciation_note": "ki-taab"}
+    },
+    "sentences": [
+      {
+        "logical_key": "sentence:book:1",
+        "sort_order": 1,
+        "difficulty_level": "beginner",
+        "english_translation": "I am reading a story book.",
+        "needs_review": true,
+        "scripts": {
+          "shahmukhi": {"sentence_text": "میں کہانی دی کتاب پڑھ رہیا آں۔"},
+          "gurmukhi": {"sentence_text": "ਮੈਂ ਕਹਾਣੀ ਦੀ ਕਿਤਾਬ ਪੜ੍ਹ ਰਿਹਾ ਹਾਂ।"},
+          "roman": {"sentence_text": "Main kahaani di kitaab parh riha haan."}
+        }
+      }
+    ]
+  },
+  {
+    "logical_key": "word:sun",
+    "category_slug": "basic-vocabulary",
+    "difficulty_level": "beginner",
+    "part_of_speech": "noun",
+    "english_meaning": "Sun",
+    "ipa": "/suːɾədʒ/",
+    "needs_review": true,
+    "scripts": {
+      "shahmukhi": {"word_text": "سورج", "starting_letter_key": "letter:shahmukhi:seen", "pronunciation_note": "soo-raj"},
+      "gurmukhi": {"word_text": "ਸੂਰਜ", "starting_letter_key": "letter:gurmukhi:sassa", "pronunciation_note": "soo-raj"},
+      "roman": {"word_text": "Sooraj", "starting_letter_key": null, "pronunciation_note": "soo-raj"}
+    },
+    "sentences": [
+      {
+        "logical_key": "sentence:sun:1",
+        "sort_order": 1,
+        "difficulty_level": "beginner",
+        "english_translation": "The sun shines brightly.",
+        "needs_review": true,
+        "scripts": {
+          "shahmukhi": {"sentence_text": "سورج سوہنا چمکدا اے۔"},
+          "gurmukhi": {"sentence_text": "ਸੂਰਜ ਸੋਹਣਾ ਚਮਕਦਾ ਹੈ।"},
+          "roman": {"sentence_text": "Sooraj sohna chamakda hai."}
+        }
+      }
+    ]
+  },
+  {
+    "logical_key": "word:moon",
+    "category_slug": "basic-vocabulary",
+    "difficulty_level": "beginner",
+    "part_of_speech": "noun",
+    "english_meaning": "Moon",
+    "ipa": "/tʃənn/",
+    "needs_review": true,
+    "scripts": {
+      "shahmukhi": {"word_text": "چن", "starting_letter_key": "letter:shahmukhi:chey", "pronunciation_note": "chann"},
+      "gurmukhi": {"word_text": "ਚੰਨ", "starting_letter_key": "letter:gurmukhi:chacha", "pronunciation_note": "chann"},
+      "roman": {"word_text": "Chann", "starting_letter_key": null, "pronunciation_note": "chann"}
+    },
+    "sentences": [
+      {
+        "logical_key": "sentence:moon:1",
+        "sort_order": 1,
+        "difficulty_level": "beginner",
+        "english_translation": "The moon comes out at night.",
+        "needs_review": true,
+        "scripts": {
+          "shahmukhi": {"sentence_text": "رات نوں چن نکلدا اے۔"},
+          "gurmukhi": {"sentence_text": "ਰਾਤ ਨੂੰ ਚੰਨ ਨਿਕਲਦਾ ਹੈ।"},
+          "roman": {"sentence_text": "Raat nu chann nikalda hai."}
+        }
+      }
+    ]
+  },
+  {
+    "logical_key": "word:tree",
+    "category_slug": "basic-vocabulary",
+    "difficulty_level": "beginner",
+    "part_of_speech": "noun",
+    "english_meaning": "Tree",
+    "ipa": "/ɾʊkkʰ/",
+    "needs_review": true,
+    "scripts": {
+      "shahmukhi": {"word_text": "رکھ", "starting_letter_key": "letter:shahmukhi:rey", "pronunciation_note": "rukkh"},
+      "gurmukhi": {"word_text": "ਰੁੱਖ", "starting_letter_key": "letter:gurmukhi:rara", "pronunciation_note": "rukkh"},
+      "roman": {"word_text": "Rukkh", "starting_letter_key": null, "pronunciation_note": "rukkh"}
+    },
+    "sentences": [
+      {
+        "logical_key": "sentence:tree:1",
+        "sort_order": 1,
+        "difficulty_level": "beginner",
+        "english_translation": "A green tree gives cool shade.",
+        "needs_review": true,
+        "scripts": {
+          "shahmukhi": {"sentence_text": "ہرا رکھ ٹھنڈی چھاں دیندا اے۔"},
+          "gurmukhi": {"sentence_text": "ਹਰਾ ਰੁੱਖ ਠੰਢੀ ਛਾਂ ਦਿੰਦਾ ਹੈ।"},
+          "roman": {"sentence_text": "Hara rukkh thandhi chhaan dinda hai."}
+        }
+      }
+    ]
+  },
+  {
+    "logical_key": "word:lion",
+    "category_slug": "animals",
+    "difficulty_level": "beginner",
+    "part_of_speech": "noun",
+    "english_meaning": "Lion",
+    "ipa": "/ʃeːɾ/",
+    "needs_review": true,
+    "scripts": {
+      "shahmukhi": {"word_text": "شیر", "starting_letter_key": "letter:shahmukhi:sheen", "pronunciation_note": "sher"},
+      "gurmukhi": {"word_text": "ਸ਼ੇਰ", "starting_letter_key": "letter:gurmukhi:pair_bindi_shasha", "pronunciation_note": "sher"},
+      "roman": {"word_text": "Sher", "starting_letter_key": null, "pronunciation_note": "sher"}
+    },
+    "sentences": [
+      {
+        "logical_key": "sentence:lion:1",
+        "sort_order": 1,
+        "difficulty_level": "beginner",
+        "english_translation": "The lion lives in the forest.",
+        "needs_review": true,
+        "scripts": {
+          "shahmukhi": {"sentence_text": "شیر جنگل وچ رہندا اے۔"},
+          "gurmukhi": {"sentence_text": "ਸ਼ੇਰ ਜੰਗਲ ਵਿੱਚ ਰਹਿੰਦਾ ਹੈ।"},
+          "roman": {"sentence_text": "Sher jangal vich rehnda hai."}
+        }
+      }
+    ]
+  },
+  {
+    "logical_key": "word:cat",
+    "category_slug": "animals",
+    "difficulty_level": "beginner",
+    "part_of_speech": "noun",
+    "english_meaning": "Cat",
+    "ipa": "/bɪlliː/",
+    "needs_review": true,
+    "scripts": {
+      "shahmukhi": {"word_text": "بلی", "starting_letter_key": "letter:shahmukhi:bey", "pronunciation_note": "bil-lee"},
+      "gurmukhi": {"word_text": "ਬਿੱਲੀ", "starting_letter_key": "letter:gurmukhi:babba", "pronunciation_note": "bil-lee"},
+      "roman": {"word_text": "Billi", "starting_letter_key": null, "pronunciation_note": "bil-lee"}
+    },
+    "sentences": [
+      {
+        "logical_key": "sentence:cat:1",
+        "sort_order": 1,
+        "difficulty_level": "beginner",
+        "english_translation": "The little cat drinks milk.",
+        "needs_review": true,
+        "scripts": {
+          "shahmukhi": {"sentence_text": "نکی بلی دودھ پیندی اے۔"},
+          "gurmukhi": {"sentence_text": "ਨਿੱਕੀ ਬਿੱਲੀ ਦੁੱਧ ਪੀਂਦੀ ਹੈ।"},
+          "roman": {"sentence_text": "Nikki billi duddh peendi hai."}
+        }
+      }
+    ]
+  },
+  {
+    "logical_key": "word:dog",
+    "category_slug": "animals",
+    "difficulty_level": "beginner",
+    "part_of_speech": "noun",
+    "english_meaning": "Dog",
+    "ipa": "/kʊt̪t̪ɑː/",
+    "needs_review": true,
+    "scripts": {
+      "shahmukhi": {"word_text": "کتا", "starting_letter_key": "letter:shahmukhi:kaaf", "pronunciation_note": "kut-taa"},
+      "gurmukhi": {"word_text": "ਕੁੱਤਾ", "starting_letter_key": "letter:gurmukhi:kakka", "pronunciation_note": "kut-taa"},
+      "roman": {"word_text": "Kutta", "starting_letter_key": null, "pronunciation_note": "kut-taa"}
+    },
+    "sentences": [
+      {
+        "logical_key": "sentence:dog:1",
+        "sort_order": 1,
+        "difficulty_level": "beginner",
+        "english_translation": "The dog plays in the yard.",
+        "needs_review": true,
+        "scripts": {
+          "shahmukhi": {"sentence_text": "کتا ویہڑے وچ کھیڈدا اے۔"},
+          "gurmukhi": {"sentence_text": "ਕੁੱਤਾ ਵਿਹੜੇ ਵਿੱਚ ਖੇਡਦਾ ਹੈ।"},
+          "roman": {"sentence_text": "Kutta vehre vich khedda hai."}
+        }
+      }
+    ]
+  },
+  {
+    "logical_key": "word:bird",
+    "category_slug": "animals",
+    "difficulty_level": "beginner",
+    "part_of_speech": "noun",
+    "english_meaning": "Sparrow / Bird",
+    "ipa": "/tʃɪɽiː/",
+    "needs_review": true,
+    "scripts": {
+      "shahmukhi": {"word_text": "چڑی", "starting_letter_key": "letter:shahmukhi:chey", "pronunciation_note": "chi-ree"},
+      "gurmukhi": {"word_text": "ਚਿੜੀ", "starting_letter_key": "letter:gurmukhi:chacha", "pronunciation_note": "chi-ree"},
+      "roman": {"word_text": "Chiri", "starting_letter_key": null, "pronunciation_note": "chi-ree"}
+    },
+    "sentences": [
+      {
+        "logical_key": "sentence:bird:1",
+        "sort_order": 1,
+        "difficulty_level": "beginner",
+        "english_translation": "A sweet bird sits on the branch.",
+        "needs_review": true,
+        "scripts": {
+          "shahmukhi": {"sentence_text": "پیاری چڑی ٹاہنی تے بیٹھی اے۔"},
+          "gurmukhi": {"sentence_text": "ਪਿਆਰੀ ਚਿੜੀ ਟਾਹਣੀ ਉੱਤੇ ਬੈਠੀ ਹੈ।"},
+          "roman": {"sentence_text": "Pyaari chiri taahni utte baithi hai."}
+        }
+      }
+    ]
+  },
+  {
+    "logical_key": "word:fish",
+    "category_slug": "animals",
+    "difficulty_level": "beginner",
+    "part_of_speech": "noun",
+    "english_meaning": "Fish",
+    "ipa": "/mətʃʰtʃʰiː/",
+    "needs_review": true,
+    "scripts": {
+      "shahmukhi": {"word_text": "مچھی", "starting_letter_key": "letter:shahmukhi:meem", "pronunciation_note": "machh-chhee"},
+      "gurmukhi": {"word_text": "ਮੱਛੀ", "starting_letter_key": "letter:gurmukhi:mamma", "pronunciation_note": "machh-chhee"},
+      "roman": {"word_text": "Machhi", "starting_letter_key": null, "pronunciation_note": "machh-chhee"}
+    },
+    "sentences": [
+      {
+        "logical_key": "sentence:fish:1",
+        "sort_order": 1,
+        "difficulty_level": "beginner",
+        "english_translation": "The fish swims in the water.",
+        "needs_review": true,
+        "scripts": {
+          "shahmukhi": {"sentence_text": "مچھی پانی وچ تردی اے۔"},
+          "gurmukhi": {"sentence_text": "ਮੱਛੀ ਪਾਣੀ ਵਿੱਚ ਤੈਰਦੀ ਹੈ।"},
+          "roman": {"sentence_text": "Machhi paani vich tairdi hai."}
+        }
+      }
+    ]
+  },
+  {
+    "logical_key": "word:apple",
+    "category_slug": "fruits",
+    "difficulty_level": "beginner",
+    "part_of_speech": "noun",
+    "english_meaning": "Apple",
+    "ipa": "/seːb/",
+    "needs_review": true,
+    "scripts": {
+      "shahmukhi": {"word_text": "سیب", "starting_letter_key": "letter:shahmukhi:seen", "pronunciation_note": "seb"},
+      "gurmukhi": {"word_text": "ਸੇਬ", "starting_letter_key": "letter:gurmukhi:sassa", "pronunciation_note": "seb"},
+      "roman": {"word_text": "Seb", "starting_letter_key": null, "pronunciation_note": "seb"}
+    },
+    "sentences": [
+      {
+        "logical_key": "sentence:apple:1",
+        "sort_order": 1,
+        "difficulty_level": "beginner",
+        "english_translation": "This red apple is very sweet.",
+        "needs_review": true,
+        "scripts": {
+          "shahmukhi": {"sentence_text": "ایہہ لال سیب بڑا مٹھا اے۔"},
+          "gurmukhi": {"sentence_text": "ਇਹ ਲਾਲ ਸੇਬ ਬੜਾ ਮਿੱਠਾ ਹੈ।"},
+          "roman": {"sentence_text": "Eh laal seb bara mittha hai."}
+        }
+      }
+    ]
+  },
+  {
+    "logical_key": "word:mango",
+    "category_slug": "fruits",
+    "difficulty_level": "beginner",
+    "part_of_speech": "noun",
+    "english_meaning": "Mango",
+    "ipa": "/əmb/",
+    "needs_review": true,
+    "scripts": {
+      "shahmukhi": {"word_text": "امب", "starting_letter_key": "letter:shahmukhi:alif", "pronunciation_note": "amb"},
+      "gurmukhi": {"word_text": "ਅੰਬ", "starting_letter_key": "letter:gurmukhi:aira", "pronunciation_note": "amb"},
+      "roman": {"word_text": "Amb", "starting_letter_key": null, "pronunciation_note": "amb"}
+    },
+    "sentences": [
+      {
+        "logical_key": "sentence:mango:1",
+        "sort_order": 1,
+        "difficulty_level": "beginner",
+        "english_translation": "Children love eating mangoes.",
+        "needs_review": true,
+        "scripts": {
+          "shahmukhi": {"sentence_text": "بالاں نوں امب کھانا چنگا لگدا اے۔"},
+          "gurmukhi": {"sentence_text": "ਬੱਚਿਆਂ ਨੂੰ ਅੰਬ ਖਾਣਾ ਚੰਗਾ ਲੱਗਦਾ ਹੈ।"},
+          "roman": {"sentence_text": "Bachiyan nu amb khaana changa lagda hai."}
+        }
+      }
+    ]
+  },
+  {
+    "logical_key": "word:banana",
+    "category_slug": "fruits",
+    "difficulty_level": "beginner",
+    "part_of_speech": "noun",
+    "english_meaning": "Banana",
+    "ipa": "/keːlɑː/",
+    "needs_review": true,
+    "scripts": {
+      "shahmukhi": {"word_text": "کیلا", "starting_letter_key": "letter:shahmukhi:kaaf", "pronunciation_note": "ke-laa"},
+      "gurmukhi": {"word_text": "ਕੇਲਾ", "starting_letter_key": "letter:gurmukhi:kakka", "pronunciation_note": "ke-laa"},
+      "roman": {"word_text": "Kela", "starting_letter_key": null, "pronunciation_note": "ke-laa"}
+    },
+    "sentences": [
+      {
+        "logical_key": "sentence:banana:1",
+        "sort_order": 1,
+        "difficulty_level": "beginner",
+        "english_translation": "This yellow banana is soft.",
+        "needs_review": true,
+        "scripts": {
+          "shahmukhi": {"sentence_text": "ایہہ پیلا کیلا نرم اے۔"},
+          "gurmukhi": {"sentence_text": "ਇਹ ਪੀਲਾ ਕੇਲਾ ਨਰਮ ਹੈ।"},
+          "roman": {"sentence_text": "Eh peela kela naram hai."}
+        }
+      }
+    ]
+  },
+  {
+    "logical_key": "word:pomegranate",
+    "category_slug": "fruits",
+    "difficulty_level": "beginner",
+    "part_of_speech": "noun",
+    "english_meaning": "Pomegranate",
+    "ipa": "/ənɑːɾ/",
+    "needs_review": true,
+    "scripts": {
+      "shahmukhi": {"word_text": "انار", "starting_letter_key": "letter:shahmukhi:alif", "pronunciation_note": "a-naar"},
+      "gurmukhi": {"word_text": "ਅਨਾਰ", "starting_letter_key": "letter:gurmukhi:aira", "pronunciation_note": "a-naar"},
+      "roman": {"word_text": "Anaar", "starting_letter_key": null, "pronunciation_note": "a-naar"}
+    },
+    "sentences": [
+      {
+        "logical_key": "sentence:pomegranate:1",
+        "sort_order": 1,
+        "difficulty_level": "beginner",
+        "english_translation": "Pomegranate has tiny red seeds.",
+        "needs_review": true,
+        "scripts": {
+          "shahmukhi": {"sentence_text": "انار دے دانے لال ہوندے نے۔"},
+          "gurmukhi": {"sentence_text": "ਅਨਾਰ ਦੇ ਦਾਣੇ ਲਾਲ ਹੁੰਦੇ ਹਨ।"},
+          "roman": {"sentence_text": "Anaar de daane laal hunde han."}
+        }
+      }
+    ]
+  },
+  {
+    "logical_key": "word:grapes",
+    "category_slug": "fruits",
+    "difficulty_level": "beginner",
+    "part_of_speech": "noun",
+    "english_meaning": "Grapes",
+    "ipa": "/əŋɡuːɾ/",
+    "needs_review": true,
+    "scripts": {
+      "shahmukhi": {"word_text": "انگور", "starting_letter_key": "letter:shahmukhi:alif", "pronunciation_note": "an-goor"},
+      "gurmukhi": {"word_text": "ਅੰਗੂਰ", "starting_letter_key": "letter:gurmukhi:aira", "pronunciation_note": "an-goor"},
+      "roman": {"word_text": "Angoor", "starting_letter_key": null, "pronunciation_note": "an-goor"}
+    },
+    "sentences": [
+      {
+        "logical_key": "sentence:grapes:1",
+        "sort_order": 1,
+        "difficulty_level": "beginner",
+        "english_translation": "Green grapes are very juicy.",
+        "needs_review": true,
+        "scripts": {
+          "shahmukhi": {"sentence_text": "ہرے انگور بڑے رس دار نے۔"},
+          "gurmukhi": {"sentence_text": "ਹਰੇ ਅੰਗੂਰ ਬੜੇ ਰਸਦਾਰ ਹਨ।"},
+          "roman": {"sentence_text": "Hare angoor bare rasdaar han."}
+        }
+      }
+    ]
+  },
+  {
+    "logical_key": "word:red",
+    "category_slug": "colors",
+    "difficulty_level": "beginner",
+    "part_of_speech": "adjective",
+    "english_meaning": "Red",
+    "ipa": "/lɑːl/",
+    "needs_review": true,
+    "scripts": {
+      "shahmukhi": {"word_text": "لال", "starting_letter_key": "letter:shahmukhi:laam", "pronunciation_note": "laal"},
+      "gurmukhi": {"word_text": "ਲਾਲ", "starting_letter_key": "letter:gurmukhi:lalla", "pronunciation_note": "laal"},
+      "roman": {"word_text": "Laal", "starting_letter_key": null, "pronunciation_note": "laal"}
+    },
+    "sentences": [
+      {
+        "logical_key": "sentence:red:1",
+        "sort_order": 1,
+        "difficulty_level": "beginner",
+        "english_translation": "The rose flower is red.",
+        "needs_review": true,
+        "scripts": {
+          "shahmukhi": {"sentence_text": "گلاب دا پھل لال اے۔"},
+          "gurmukhi": {"sentence_text": "ਗੁਲਾਬ ਦਾ ਫੁੱਲ ਲਾਲ ਹੈ।"},
+          "roman": {"sentence_text": "Gulaab da phull laal hai."}
+        }
+      }
+    ]
+  },
+  {
+    "logical_key": "word:blue",
+    "category_slug": "colors",
+    "difficulty_level": "beginner",
+    "part_of_speech": "adjective",
+    "english_meaning": "Blue",
+    "ipa": "/niːlɑː/",
+    "needs_review": true,
+    "scripts": {
+      "shahmukhi": {"word_text": "نیلا", "starting_letter_key": "letter:shahmukhi:noon", "pronunciation_note": "nee-laa"},
+      "gurmukhi": {"word_text": "ਨੀਲਾ", "starting_letter_key": "letter:gurmukhi:nanna", "pronunciation_note": "nee-laa"},
+      "roman": {"word_text": "Neela", "starting_letter_key": null, "pronunciation_note": "nee-laa"}
+    },
+    "sentences": [
+      {
+        "logical_key": "sentence:blue:1",
+        "sort_order": 1,
+        "difficulty_level": "beginner",
+        "english_translation": "The sky is blue.",
+        "needs_review": true,
+        "scripts": {
+          "shahmukhi": {"sentence_text": "اسمان دا رنگ نیلا اے۔"},
+          "gurmukhi": {"sentence_text": "ਅਸਮਾਨ ਦਾ ਰੰਗ ਨੀਲਾ ਹੈ।"},
+          "roman": {"sentence_text": "Asmaan da rang neela hai."}
+        }
+      }
+    ]
+  },
+  {
+    "logical_key": "word:green",
+    "category_slug": "colors",
+    "difficulty_level": "beginner",
+    "part_of_speech": "adjective",
+    "english_meaning": "Green",
+    "ipa": "/ɦəɾɑː/",
+    "needs_review": true,
+    "scripts": {
+      "shahmukhi": {"word_text": "ہرا", "starting_letter_key": "letter:shahmukhi:chhoti_hey", "pronunciation_note": "ha-raa"},
+      "gurmukhi": {"word_text": "ਹਰਾ", "starting_letter_key": "letter:gurmukhi:haha", "pronunciation_note": "ha-raa"},
+      "roman": {"word_text": "Hara", "starting_letter_key": null, "pronunciation_note": "ha-raa"}
+    },
+    "sentences": [
+      {
+        "logical_key": "sentence:green:1",
+        "sort_order": 1,
+        "difficulty_level": "beginner",
+        "english_translation": "Leaves on the tree are green.",
+        "needs_review": true,
+        "scripts": {
+          "shahmukhi": {"sentence_text": "رکھ دے پتے ہرے نے۔"},
+          "gurmukhi": {"sentence_text": "ਰੁੱਖ ਦੇ ਪੱਤੇ ਹਰੇ ਹਨ।"},
+          "roman": {"sentence_text": "Rukkh de patte hare han."}
+        }
+      }
+    ]
+  },
+  {
+    "logical_key": "word:yellow",
+    "category_slug": "colors",
+    "difficulty_level": "beginner",
+    "part_of_speech": "adjective",
+    "english_meaning": "Yellow",
+    "ipa": "/piːlɑː/",
+    "needs_review": true,
+    "scripts": {
+      "shahmukhi": {"word_text": "پیلا", "starting_letter_key": "letter:shahmukhi:pey", "pronunciation_note": "pee-laa"},
+      "gurmukhi": {"word_text": "ਪੀਲਾ", "starting_letter_key": "letter:gurmukhi:pappa", "pronunciation_note": "pee-laa"},
+      "roman": {"word_text": "Peela", "starting_letter_key": null, "pronunciation_note": "pee-laa"}
+    },
+    "sentences": [
+      {
+        "logical_key": "sentence:yellow:1",
+        "sort_order": 1,
+        "difficulty_level": "beginner",
+        "english_translation": "Mustard flowers are bright yellow.",
+        "needs_review": true,
+        "scripts": {
+          "shahmukhi": {"sentence_text": "سروں دے پھل پیلے نے۔"},
+          "gurmukhi": {"sentence_text": "ਸਰ੍ਹੋਂ ਦੇ ਫੁੱਲ ਪੀਲੇ ਹਨ।"},
+          "roman": {"sentence_text": "Sarhon de phull peele han."}
+        }
+      }
+    ]
+  },
+  {
+    "logical_key": "word:white",
+    "category_slug": "colors",
+    "difficulty_level": "beginner",
+    "part_of_speech": "adjective",
+    "english_meaning": "White",
+    "ipa": "/tʃɪʈʈɑː/",
+    "needs_review": true,
+    "scripts": {
+      "shahmukhi": {"word_text": "چٹا", "starting_letter_key": "letter:shahmukhi:chey", "pronunciation_note": "chit-taa"},
+      "gurmukhi": {"word_text": "ਚਿੱਟਾ", "starting_letter_key": "letter:gurmukhi:chacha", "pronunciation_note": "chit-taa"},
+      "roman": {"word_text": "Chitta", "starting_letter_key": null, "pronunciation_note": "chit-taa"}
+    },
+    "sentences": [
+      {
+        "logical_key": "sentence:white:1",
+        "sort_order": 1,
+        "difficulty_level": "beginner",
+        "english_translation": "The clouds look white.",
+        "needs_review": true,
+        "scripts": {
+          "shahmukhi": {"sentence_text": "بدل چٹے دسدے نے۔"},
+          "gurmukhi": {"sentence_text": "ਬੱਦਲ ਚਿੱਟੇ ਦਿਸਦੇ ਹਨ।"},
+          "roman": {"sentence_text": "Baddal chitte disde han."}
+        }
+      }
+    ]
+  },
+  {
+    "logical_key": "word:one",
+    "category_slug": "numbers",
+    "difficulty_level": "beginner",
+    "part_of_speech": "numeral",
+    "english_meaning": "One",
+    "ipa": "/ɪkk/",
+    "needs_review": true,
+    "review_notes": "Confirm Roman spelling preference (Ikk vs Ik).",
+    "scripts": {
+      "shahmukhi": {"word_text": "اک", "starting_letter_key": "letter:shahmukhi:alif", "pronunciation_note": "ikk"},
+      "gurmukhi": {"word_text": "ਇੱਕ", "starting_letter_key": "letter:gurmukhi:iri", "pronunciation_note": "ikk"},
+      "roman": {"word_text": "Ikk", "starting_letter_key": null, "pronunciation_note": "ikk"}
+    },
+    "sentences": [
+      {
+        "logical_key": "sentence:one:1",
+        "sort_order": 1,
+        "difficulty_level": "beginner",
+        "english_translation": "I have one ball.",
+        "needs_review": true,
+        "scripts": {
+          "shahmukhi": {"sentence_text": "میرے کول اک گیند اے۔"},
+          "gurmukhi": {"sentence_text": "ਮੇਰੇ ਕੋਲ ਇੱਕ ਗੇਂਦ ਹੈ।"},
+          "roman": {"sentence_text": "Mere kol ikk gend hai."}
+        }
+      }
+    ]
+  },
+  {
+    "logical_key": "word:two",
+    "category_slug": "numbers",
+    "difficulty_level": "beginner",
+    "part_of_speech": "numeral",
+    "english_meaning": "Two",
+    "ipa": "/d̪oː/",
+    "needs_review": true,
+    "scripts": {
+      "shahmukhi": {"word_text": "دو", "starting_letter_key": "letter:shahmukhi:daal", "pronunciation_note": "do"},
+      "gurmukhi": {"word_text": "ਦੋ", "starting_letter_key": "letter:gurmukhi:dadda_dental", "pronunciation_note": "do"},
+      "roman": {"word_text": "Do", "starting_letter_key": null, "pronunciation_note": "do"}
+    },
+    "sentences": [
+      {
+        "logical_key": "sentence:two:1",
+        "sort_order": 1,
+        "difficulty_level": "beginner",
+        "english_translation": "Two birds are flying.",
+        "needs_review": true,
+        "scripts": {
+          "shahmukhi": {"sentence_text": "دو چڑیاں اڈ رہیاں نے۔"},
+          "gurmukhi": {"sentence_text": "ਦੋ ਚਿੜੀਆਂ ਉੱਡ ਰਹੀਆਂ ਹਨ।"},
+          "roman": {"sentence_text": "Do chiriyan udd rahiyan han."}
+        }
+      }
+    ]
+  },
+  {
+    "logical_key": "word:three",
+    "category_slug": "numbers",
+    "difficulty_level": "beginner",
+    "part_of_speech": "numeral",
+    "english_meaning": "Three",
+    "ipa": "/t̪ɪnn/",
+    "needs_review": true,
+    "scripts": {
+      "shahmukhi": {"word_text": "تن", "starting_letter_key": "letter:shahmukhi:tey", "pronunciation_note": "tinn"},
+      "gurmukhi": {"word_text": "ਤਿੰਨ", "starting_letter_key": "letter:gurmukhi:tatta", "pronunciation_note": "tinn"},
+      "roman": {"word_text": "Tinn", "starting_letter_key": null, "pronunciation_note": "tinn"}
+    },
+    "sentences": [
+      {
+        "logical_key": "sentence:three:1",
+        "sort_order": 1,
+        "difficulty_level": "beginner",
+        "english_translation": "There are three apples on the plate.",
+        "needs_review": true,
+        "scripts": {
+          "shahmukhi": {"sentence_text": "پلیٹ وچ تن سیب نے۔"},
+          "gurmukhi": {"sentence_text": "ਪਲੇਟ ਵਿੱਚ ਤਿੰਨ ਸੇਬ ਹਨ।"},
+          "roman": {"sentence_text": "Plate vich tinn seb han."}
+        }
+      }
+    ]
+  },
+  {
+    "logical_key": "word:four",
+    "category_slug": "numbers",
+    "difficulty_level": "beginner",
+    "part_of_speech": "numeral",
+    "english_meaning": "Four",
+    "ipa": "/tʃɑːɾ/",
+    "needs_review": true,
+    "scripts": {
+      "shahmukhi": {"word_text": "چار", "starting_letter_key": "letter:shahmukhi:chey", "pronunciation_note": "chaar"},
+      "gurmukhi": {"word_text": "ਚਾਰ", "starting_letter_key": "letter:gurmukhi:chacha", "pronunciation_note": "chaar"},
+      "roman": {"word_text": "Chaar", "starting_letter_key": null, "pronunciation_note": "chaar"}
+    },
+    "sentences": [
+      {
+        "logical_key": "sentence:four:1",
+        "sort_order": 1,
+        "difficulty_level": "beginner",
+        "english_translation": "A table has four legs.",
+        "needs_review": true,
+        "scripts": {
+          "shahmukhi": {"sentence_text": "میز دیاں چار لتاں ہوندیاں نے۔"},
+          "gurmukhi": {"sentence_text": "ਮੇਜ਼ ਦੀਆਂ ਚਾਰ ਲੱਤਾਂ ਹੁੰਦੀਆਂ ਹਨ।"},
+          "roman": {"sentence_text": "Mez diyan chaar lattan hundiyan han."}
+        }
+      }
+    ]
+  },
+  {
+    "logical_key": "word:five",
+    "category_slug": "numbers",
+    "difficulty_level": "beginner",
+    "part_of_speech": "numeral",
+    "english_meaning": "Five",
+    "ipa": "/pəndʒ/",
+    "needs_review": true,
+    "scripts": {
+      "shahmukhi": {"word_text": "پنج", "starting_letter_key": "letter:shahmukhi:pey", "pronunciation_note": "panj"},
+      "gurmukhi": {"word_text": "ਪੰਜ", "starting_letter_key": "letter:gurmukhi:pappa", "pronunciation_note": "panj"},
+      "roman": {"word_text": "Panj", "starting_letter_key": null, "pronunciation_note": "panj"}
+    },
+    "sentences": [
+      {
+        "logical_key": "sentence:five:1",
+        "sort_order": 1,
+        "difficulty_level": "beginner",
+        "english_translation": "One hand has five fingers.",
+        "needs_review": true,
+        "scripts": {
+          "shahmukhi": {"sentence_text": "اک ہتھ دیاں پنج انگلاں ہوندیاں نے۔"},
+          "gurmukhi": {"sentence_text": "ਇੱਕ ਹੱਥ ਦੀਆਂ ਪੰਜ ਉਂਗਲਾਂ ਹੁੰਦੀਆਂ ਹਨ।"},
+          "roman": {"sentence_text": "Ikk hatth diyan panj unglan hundiyan han."}
+        }
+      }
+    ]
+  },
+  {
+    "logical_key": "word:mother",
+    "category_slug": "family",
+    "difficulty_level": "beginner",
+    "part_of_speech": "noun",
+    "english_meaning": "Mother",
+    "ipa": "/mɑ̃ː/",
+    "needs_review": true,
+    "scripts": {
+      "shahmukhi": {"word_text": "ماں", "starting_letter_key": "letter:shahmukhi:meem", "pronunciation_note": "maan"},
+      "gurmukhi": {"word_text": "ਮਾਂ", "starting_letter_key": "letter:gurmukhi:mamma", "pronunciation_note": "maan"},
+      "roman": {"word_text": "Maan", "starting_letter_key": null, "pronunciation_note": "maan (nasalized)"}
+    },
+    "sentences": [
+      {
+        "logical_key": "sentence:mother:1",
+        "sort_order": 1,
+        "difficulty_level": "beginner",
+        "english_translation": "My mother tells me stories.",
+        "needs_review": true,
+        "scripts": {
+          "shahmukhi": {"sentence_text": "میری ماں مینوں کہانیاں سناؤندی اے۔"},
+          "gurmukhi": {"sentence_text": "ਮੇਰੀ ਮਾਂ ਮੈਨੂੰ ਕਹਾਣੀਆਂ ਸੁਣਾਉਂਦੀ ਹੈ।"},
+          "roman": {"sentence_text": "Meri maan mainu kahaaniyan sunaundi hai."}
+        }
+      }
+    ]
+  },
+  {
+    "logical_key": "word:father",
+    "category_slug": "family",
+    "difficulty_level": "beginner",
+    "part_of_speech": "noun",
+    "english_meaning": "Father",
+    "ipa": "/pɪt̪ɑː/",
+    "needs_review": true,
+    "review_notes": "Regional variation exists (Bapu / Abba / Pita); review for Kids Zone.",
+    "scripts": {
+      "shahmukhi": {"word_text": "باپو", "starting_letter_key": "letter:shahmukhi:bey", "pronunciation_note": "baa-poo"},
+      "gurmukhi": {"word_text": "ਬਾਪੂ", "starting_letter_key": "letter:gurmukhi:babba", "pronunciation_note": "baa-poo"},
+      "roman": {"word_text": "Bapu", "starting_letter_key": null, "pronunciation_note": "baa-poo"}
+    },
+    "sentences": [
+      {
+        "logical_key": "sentence:father:1",
+        "sort_order": 1,
+        "difficulty_level": "beginner",
+        "english_translation": "My father walks with me in the park.",
+        "needs_review": true,
+        "scripts": {
+          "shahmukhi": {"sentence_text": "میرے باپو میرے نال باغ وچ ٹردے نے۔"},
+          "gurmukhi": {"sentence_text": "ਮੇਰੇ ਬਾਪੂ ਮੇਰੇ ਨਾਲ ਬਾਗ਼ ਵਿੱਚ ਤੁਰਦੇ ਹਨ।"},
+          "roman": {"sentence_text": "Mere bapu mere naal baag vich turde han."}
+        }
+      }
+    ]
+  },
+  {
+    "logical_key": "word:sister",
+    "category_slug": "family",
+    "difficulty_level": "beginner",
+    "part_of_speech": "noun",
+    "english_meaning": "Sister",
+    "ipa": null,
+    "needs_review": true,
+    "review_notes": "Shahmukhi بھ (do-chashmi he digraph) omitted from starting_letter_key pending digraph policy.",
+    "scripts": {
+      "shahmukhi": {"word_text": "بھین", "starting_letter_key": null, "pronunciation_note": "bhain / pain"},
+      "gurmukhi": {"word_text": "ਭੈਣ", "starting_letter_key": "letter:gurmukhi:bhabba", "pronunciation_note": "bhain"},
+      "roman": {"word_text": "Bhain", "starting_letter_key": null, "pronunciation_note": "bhain (tonal)"}
+    },
+    "sentences": [
+      {
+        "logical_key": "sentence:sister:1",
+        "sort_order": 1,
+        "difficulty_level": "beginner",
+        "english_translation": "My sister draws a picture.",
+        "needs_review": true,
+        "scripts": {
+          "shahmukhi": {"sentence_text": "میری بھین سوہنی تصویر بناؤندی اے۔"},
+          "gurmukhi": {"sentence_text": "ਮੇਰੀ ਭੈਣ ਸੋਹਣੀ ਤਸਵੀਰ ਬਣਾਉਂਦੀ ਹੈ।"},
+          "roman": {"sentence_text": "Meri bhain sohni tasveer banaundi hai."}
+        }
+      }
+    ]
+  },
+  {
+    "logical_key": "word:brother",
+    "category_slug": "family",
+    "difficulty_level": "beginner",
+    "part_of_speech": "noun",
+    "english_meaning": "Brother",
+    "ipa": null,
+    "needs_review": true,
+    "review_notes": "Shahmukhi بھ digraph omitted from starting_letter_key pending review.",
+    "scripts": {
+      "shahmukhi": {"word_text": "بھرا", "starting_letter_key": null, "pronunciation_note": "bhraa"},
+      "gurmukhi": {"word_text": "ਭਰਾ", "starting_letter_key": "letter:gurmukhi:bhabba", "pronunciation_note": "bhraa"},
+      "roman": {"word_text": "Bhraa", "starting_letter_key": null, "pronunciation_note": "bhraa (tonal)"}
+    },
+    "sentences": [
+      {
+        "logical_key": "sentence:brother:1",
+        "sort_order": 1,
+        "difficulty_level": "beginner",
+        "english_translation": "My brother plays cricket.",
+        "needs_review": true,
+        "scripts": {
+          "shahmukhi": {"sentence_text": "میرا بھرا کرکٹ کھیڈدا اے۔"},
+          "gurmukhi": {"sentence_text": "ਮੇਰਾ ਭਰਾ ਕ੍ਰਿਕਟ ਖੇਡਦਾ ਹੈ।"},
+          "roman": {"sentence_text": "Mera bhraa cricket khedda hai."}
+        }
+      }
+    ]
+  },
+  {
+    "logical_key": "word:friend",
+    "category_slug": "family",
+    "difficulty_level": "beginner",
+    "part_of_speech": "noun",
+    "english_meaning": "Friend",
+    "ipa": "/d̪oːst̪/",
+    "needs_review": true,
+    "scripts": {
+      "shahmukhi": {"word_text": "دوست", "starting_letter_key": "letter:shahmukhi:daal", "pronunciation_note": "dost"},
+      "gurmukhi": {"word_text": "ਦੋਸਤ", "starting_letter_key": "letter:gurmukhi:dadda_dental", "pronunciation_note": "dost"},
+      "roman": {"word_text": "Dost", "starting_letter_key": null, "pronunciation_note": "dost"}
+    },
+    "sentences": [
+      {
+        "logical_key": "sentence:friend:1",
+        "sort_order": 1,
+        "difficulty_level": "beginner",
+        "english_translation": "We share toys with our friends.",
+        "needs_review": true,
+        "scripts": {
+          "shahmukhi": {"sentence_text": "اسیں اپنے دوستاں نال کھڈونے ونڈدے آں۔"},
+          "gurmukhi": {"sentence_text": "ਅਸੀਂ ਆਪਣੇ ਦੋਸਤਾਂ ਨਾਲ ਖਿਡੌਣੇ ਵੰਡਦੇ ਹਾਂ।"},
+          "roman": {"sentence_text": "Asin apne dostan naal khidaune wandde haan."}
+        }
+      }
+    ]
+  },
+  {
+    "logical_key": "word:home",
+    "category_slug": "everyday-words",
+    "difficulty_level": "beginner",
+    "part_of_speech": "noun",
+    "english_meaning": "Home / House",
+    "ipa": null,
+    "needs_review": true,
+    "review_notes": "Shahmukhi گھ digraph omitted from starting_letter_key pending review.",
+    "scripts": {
+      "shahmukhi": {"word_text": "گھر", "starting_letter_key": null, "pronunciation_note": "ghar"},
+      "gurmukhi": {"word_text": "ਘਰ", "starting_letter_key": "letter:gurmukhi:ghagha", "pronunciation_note": "ghar"},
+      "roman": {"word_text": "Ghar", "starting_letter_key": null, "pronunciation_note": "ghar (tonal)"}
+    },
+    "sentences": [
+      {
+        "logical_key": "sentence:home:1",
+        "sort_order": 1,
+        "difficulty_level": "beginner",
+        "english_translation": "Our home is clean and cozy.",
+        "needs_review": true,
+        "scripts": {
+          "shahmukhi": {"sentence_text": "ساڈا گھر صاف تے پیارا اے۔"},
+          "gurmukhi": {"sentence_text": "ਸਾਡਾ ਘਰ ਸਾਫ਼ ਅਤੇ ਪਿਆਰਾ ਹੈ।"},
+          "roman": {"sentence_text": "Saada ghar saaf ate pyaara hai."}
+        }
+      }
+    ]
+  },
+  {
+    "logical_key": "word:school",
+    "category_slug": "everyday-words",
+    "difficulty_level": "beginner",
+    "part_of_speech": "noun",
+    "english_meaning": "School",
+    "ipa": "/səkuːl/",
+    "needs_review": true,
+    "scripts": {
+      "shahmukhi": {"word_text": "سکول", "starting_letter_key": "letter:shahmukhi:seen", "pronunciation_note": "sa-kool"},
+      "gurmukhi": {"word_text": "ਸਕੂਲ", "starting_letter_key": "letter:gurmukhi:sassa", "pronunciation_note": "sa-kool"},
+      "roman": {"word_text": "Sakool", "starting_letter_key": null, "pronunciation_note": "sa-kool"}
+    },
+    "sentences": [
+      {
+        "logical_key": "sentence:school:1",
+        "sort_order": 1,
+        "difficulty_level": "beginner",
+        "english_translation": "We go to school every morning.",
+        "needs_review": true,
+        "scripts": {
+          "shahmukhi": {"sentence_text": "اسیں ہر سویرے سکول جاندے آں۔"},
+          "gurmukhi": {"sentence_text": "ਅਸੀਂ ਹਰ ਸਵੇਰੇ ਸਕੂਲ ਜਾਂਦੇ ਹਾਂ।"},
+          "roman": {"sentence_text": "Asin har savere sakool jaande haan."}
+        }
+      }
+    ]
+  },
+  {
+    "logical_key": "word:milk",
+    "category_slug": "everyday-words",
+    "difficulty_level": "beginner",
+    "part_of_speech": "noun",
+    "english_meaning": "Milk",
+    "ipa": "/d̪ʊd̪d̪ʱ/",
+    "needs_review": true,
+    "scripts": {
+      "shahmukhi": {"word_text": "دودھ", "starting_letter_key": "letter:shahmukhi:daal", "pronunciation_note": "duddh"},
+      "gurmukhi": {"word_text": "ਦੁੱਧ", "starting_letter_key": "letter:gurmukhi:dadda_dental", "pronunciation_note": "duddh"},
+      "roman": {"word_text": "Duddh", "starting_letter_key": null, "pronunciation_note": "duddh"}
+    },
+    "sentences": [
+      {
+        "logical_key": "sentence:milk:1",
+        "sort_order": 1,
+        "difficulty_level": "beginner",
+        "english_translation": "Drink warm milk before sleep.",
+        "needs_review": true,
+        "scripts": {
+          "shahmukhi": {"sentence_text": "سون توں پہلاں کوسا دودھ پیو۔"},
+          "gurmukhi": {"sentence_text": "ਸੌਣ ਤੋਂ ਪਹਿਲਾਂ ਕੋਸਾ ਦੁੱਧ ਪੀਓ।"},
+          "roman": {"sentence_text": "Saun ton pehlaan kosa duddh peeo."}
+        }
+      }
+    ]
+  },
+  {
+    "logical_key": "word:bread",
+    "category_slug": "everyday-words",
+    "difficulty_level": "beginner",
+    "part_of_speech": "noun",
+    "english_meaning": "Flatbread / Food",
+    "ipa": "/ɾoːʈiː/",
+    "needs_review": true,
+    "scripts": {
+      "shahmukhi": {"word_text": "روٹی", "starting_letter_key": "letter:shahmukhi:rey", "pronunciation_note": "ro-tee"},
+      "gurmukhi": {"word_text": "ਰੋਟੀ", "starting_letter_key": "letter:gurmukhi:rara", "pronunciation_note": "ro-tee"},
+      "roman": {"word_text": "Roti", "starting_letter_key": null, "pronunciation_note": "ro-tee"}
+    },
+    "sentences": [
+      {
+        "logical_key": "sentence:bread:1",
+        "sort_order": 1,
+        "difficulty_level": "beginner",
+        "english_translation": "Fresh hot roti smells delicious.",
+        "needs_review": true,
+        "scripts": {
+          "shahmukhi": {"sentence_text": "تازہ گرم روٹی بڑی سواد ہوندی اے۔"},
+          "gurmukhi": {"sentence_text": "ਤਾਜ਼ਾ ਗਰਮ ਰੋਟੀ ਬੜੀ ਸੁਆਦ ਹੁੰਦੀ ਹੈ।"},
+          "roman": {"sentence_text": "Taaza garam roti bari suaad hundi hai."}
+        }
+      }
+    ]
+  },
+  {
+    "logical_key": "word:flower",
+    "category_slug": "everyday-words",
+    "difficulty_level": "beginner",
+    "part_of_speech": "noun",
+    "english_meaning": "Flower",
+    "ipa": "/pʰʊll/",
+    "needs_review": true,
+    "review_notes": "Shahmukhi پھ digraph omitted from starting_letter_key pending review.",
+    "scripts": {
+      "shahmukhi": {"word_text": "پھل", "starting_letter_key": null, "pronunciation_note": "phull"},
+      "gurmukhi": {"word_text": "ਫੁੱਲ", "starting_letter_key": "letter:gurmukhi:phapha", "pronunciation_note": "phull"},
+      "roman": {"word_text": "Phull", "starting_letter_key": null, "pronunciation_note": "phull"}
+    },
+    "sentences": [
+      {
+        "logical_key": "sentence:flower:1",
+        "sort_order": 1,
+        "difficulty_level": "beginner",
+        "english_translation": "Many flowers bloom in the garden.",
+        "needs_review": true,
+        "scripts": {
+          "shahmukhi": {"sentence_text": "باغ وچ سوہنے پھل کھڑدے نے۔"},
+          "gurmukhi": {"sentence_text": "ਬਾਗ਼ ਵਿੱਚ ਸੋਹਣੇ ਫੁੱਲ ਖਿੜਦੇ ਹਨ।"},
+          "roman": {"sentence_text": "Baag vich sohne phull khirde han."}
+        }
+      }
+    ]
+  }
+]

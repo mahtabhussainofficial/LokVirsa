@@ -1,0 +1,178 @@
+[
+  {
+    "logical_key": "category:punjabi-alphabet",
+    "slug": "punjabi-alphabet",
+    "difficulty_level": "beginner",
+    "sort_order": 1,
+    "needs_review": true,
+    "review_notes": "Verify child-friendly Shahmukhi and Gurmukhi category titles.",
+    "scripts": {
+      "shahmukhi": {
+        "title": "پنجابی حروفِ تہجی",
+        "description": "پنجابی اکھراں دی پچھان تے آواز۔"
+      },
+      "gurmukhi": {
+        "title": "ਪੰਜਾਬੀ ਵਰਣਮਾਲਾ",
+        "description": "ਪੰਜਾਬੀ ਅੱਖਰਾਂ ਦੀ ਪਛਾਣ ਅਤੇ ਆਵਾਜ਼।"
+      },
+      "roman": {
+        "title": "Punjabi Alphabet",
+        "description": "Learn Punjabi letters and their sounds."
+      }
+    }
+  },
+  {
+    "logical_key": "category:basic-vocabulary",
+    "slug": "basic-vocabulary",
+    "difficulty_level": "beginner",
+    "sort_order": 2,
+    "needs_review": true,
+    "review_notes": "Confirm beginner word selection and phrasing.",
+    "scripts": {
+      "shahmukhi": {
+        "title": "بنیادی لفظ",
+        "description": "نکے بالاں لئی سوکھے پنجابی لفظ۔"
+      },
+      "gurmukhi": {
+        "title": "ਮੁੱਢਲੇ ਸ਼ਬਦ",
+        "description": "ਬੱਚਿਆਂ ਲਈ ਸੌਖੇ ਪੰਜਾਬੀ ਸ਼ਬਦ।"
+      },
+      "roman": {
+        "title": "Basic Vocabulary",
+        "description": "Simple Punjabi starter words for children."
+      }
+    }
+  },
+  {
+    "logical_key": "category:animals",
+    "slug": "animals",
+    "difficulty_level": "beginner",
+    "sort_order": 3,
+    "needs_review": true,
+    "review_notes": "Verify Shahmukhi/Gurmukhi animal names.",
+    "scripts": {
+      "shahmukhi": {
+        "title": "جانور",
+        "description": "پنجابی وچ جانوراں دے ناں۔"
+      },
+      "gurmukhi": {
+        "title": "ਜਾਨਵਰ",
+        "description": "ਪੰਜਾਬੀ ਵਿੱਚ ਜਾਨਵਰਾਂ ਦੇ ਨਾਂ।"
+      },
+      "roman": {
+        "title": "Animals",
+        "description": "Names of friendly animals in Punjabi."
+      }
+    }
+  },
+  {
+    "logical_key": "category:fruits",
+    "slug": "fruits",
+    "difficulty_level": "beginner",
+    "sort_order": 4,
+    "needs_review": true,
+    "review_notes": "Verify Shahmukhi/Gurmukhi fruit names.",
+    "scripts": {
+      "shahmukhi": {
+        "title": "پھل",
+        "description": "مٹھے تے تازے پھلاں دے ناں۔"
+      },
+      "gurmukhi": {
+        "title": "ਫਲ",
+        "description": "ਮਿੱਠੇ ਅਤੇ ਤਾਜ਼ੇ ਫਲਾਂ ਦੇ ਨਾਂ।"
+      },
+      "roman": {
+        "title": "Fruits",
+        "description": "Sweet and healthy fruits in Punjabi."
+      }
+    }
+  },
+  {
+    "logical_key": "category:colors",
+    "slug": "colors",
+    "difficulty_level": "beginner",
+    "sort_order": 5,
+    "needs_review": true,
+    "review_notes": "Verify Shahmukhi/Gurmukhi color names.",
+    "scripts": {
+      "shahmukhi": {
+        "title": "رنگ",
+        "description": "پنجابی وچ رنگاں دی پچھان۔"
+      },
+      "gurmukhi": {
+        "title": "ਰੰਗ",
+        "description": "ਪੰਜਾਬੀ ਵਿੱਚ ਰੰਗਾਂ ਦੀ ਪਛਾਣ।"
+      },
+      "roman": {
+        "title": "Colors",
+        "description": "Recognize everyday colors in Punjabi."
+      }
+    }
+  },
+  {
+    "logical_key": "category:numbers",
+    "slug": "numbers",
+    "difficulty_level": "beginner",
+    "sort_order": 6,
+    "needs_review": true,
+    "review_notes": "Verify Shahmukhi/Gurmukhi number words.",
+    "scripts": {
+      "shahmukhi": {
+        "title": "گنتی",
+        "description": "پنجابی وچ گنتی سکھو۔"
+      },
+      "gurmukhi": {
+        "title": "ਗਿਣਤੀ",
+        "description": "ਪੰਜਾਬੀ ਵਿੱਚ ਗਿਣਤੀ ਸਿੱਖੋ।"
+      },
+      "roman": {
+        "title": "Numbers",
+        "description": "Count from one upwards in Punjabi."
+      }
+    }
+  },
+  {
+    "logical_key": "category:family",
+    "slug": "family",
+    "difficulty_level": "beginner",
+    "sort_order": 7,
+    "needs_review": true,
+    "review_notes": "Verify dialect-neutral family terms.",
+    "scripts": {
+      "shahmukhi": {
+        "title": "ٹبر تے رشتے",
+        "description": "گھر تے ٹبر دے پیارے رشتے۔"
+      },
+      "gurmukhi": {
+        "title": "ਪਰਿਵਾਰ",
+        "description": "ਘਰ ਅਤੇ ਪਰਿਵਾਰ ਦੇ ਪਿਆਰੇ ਰਿਸ਼ਤੇ।"
+      },
+      "roman": {
+        "title": "Family",
+        "description": "Family members and loved ones in Punjabi."
+      }
+    }
+  },
+  {
+    "logical_key": "category:everyday-words",
+    "slug": "everyday-words",
+    "difficulty_level": "beginner",
+    "sort_order": 8,
+    "needs_review": true,
+    "review_notes": "Verify everyday Kids Zone words.",
+    "scripts": {
+      "shahmukhi": {
+        "title": "روزمرہ لفظ",
+        "description": "ہر روز بولے جان والے سوکھے لفظ۔"
+      },
+      "gurmukhi": {
+        "title": "ਰੋਜ਼ਾਨਾ ਸ਼ਬਦ",
+        "description": "ਹਰ ਰੋਜ਼ ਬੋਲੇ ਜਾਣ ਵਾਲੇ ਸੌਖੇ ਸ਼ਬਦ।"
+      },
+      "roman": {
+        "title": "Everyday Words",
+        "description": "Common Punjabi words used every day."
+      }
+    }
+  }
+]

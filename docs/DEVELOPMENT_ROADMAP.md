@@ -65,10 +65,15 @@ This document defines the phased, iterative development plan for **LokVirsa**. I
 **Goal:** Deliver authenticated user profile management and prepare the core Kids Zone learning experience.
 
 - **Completed Backend Foundation:** Implemented `public.profiles` (`auth.users.id` FK, `preferred_script`, RLS policies) and `GET`/`PATCH /api/v1/profiles/me` endpoints with Supabase JWKS verification.
-- **Next (Phase 6 — Learning Module Foundation):**
-  - Implement Kids Zone learning schema and models for `learning_categories`, `alphabet_letters`, `vocabulary_words`, `example_sentences`, and multi-script `*_scripts` tables reusing `public.punjabi_script` (**Shahmukhi**, **Gurmukhi**, **Roman Punjabi**), with script-specific `letter_order`, `pronunciation_note`, and `starting_letter_id`.
-  - Expose read-only learning catalog endpoints under `/api/v1/learning/*` with `SET LOCAL ROLE anon` / `is_published = true` RLS enforcement and `limit`/`offset` pagination (default `limit=20`, max `100`, deterministic ordering).
-  - Follow up with learner progress tracking, stories/media playback, and interactive games in subsequent iterations.
+- **Completed Phase 6A & 6B (Learning Foundation & Public Read-Only API):**
+  - Implemented Kids Zone learning schema and models for `learning_categories`, `alphabet_letters`, `vocabulary_words`, `example_sentences`, and multi-script `*_scripts` tables reusing `public.punjabi_script` (**Shahmukhi**, **Gurmukhi**, **Roman Punjabi**), with script-specific `letter_order`, `pronunciation_note`, and `starting_letter_id`.
+  - Exposed read-only learning catalog endpoints under `/api/v1/learning/*` with `SET LOCAL ROLE anon` / `is_published = true` RLS enforcement and `limit`/`offset` pagination (default `limit=20`, max `100`).
+- **Completed Phase 6C (Learning Seed Data & Draft Loader):**
+  - Added validated draft-only seed datasets (`categories.json`, `alphabets.json`, `vocabulary.json`) and idempotent UUIDv5 loader (`backend/app/modules/learning/seed/`), inserting all records with `is_published = false` via `INSERT ... ON CONFLICT DO NOTHING`.
+  - **Seed commands (run from `backend/`):**
+    - Dry-run validation (no DB writes): `.\.venv\Scripts\python.exe -m app.modules.learning.seed.cli --dry-run`
+    - Apply drafts transactionally: `.\.venv\Scripts\python.exe -m app.modules.learning.seed.cli --apply`
+- **Next:** Human Punjabi linguistic review before deliberate publishing, followed by learner progress tracking, stories/media playback, and interactive games.
 
 ---
 

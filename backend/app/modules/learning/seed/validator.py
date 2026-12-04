@@ -1,0 +1,333 @@
+import json
+import re
+import unicodedata
+from pathlib import Path
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+from app.modules.learning.models import DifficultyLevel
+from app.modules.profiles.models import PunjabiScript
+
+_LOGICAL_KEY_RE = re.compile(r"^[a-z0-9:_-]{2,120}$")
+_SLUG_RE = re.compile(r"^[a-z0-9-]{2,100}$")
+
+AlphabetGroup = Literal["penti_akhri", "pair_bindi", "shahmukhi_core"]
+
+
+def _require_non_blank_nfc(value: str, *, field_name: str) -> str:
+    cleaned = value.strip()
+    if not cleaned:
+        raise ValueError(f"{field_name} must not be blank.")
+    if unicodedata.normalize("NFC", cleaned) != cleaned:
+        raise ValueError(f"{field_name} must be Unicode NFC normalized.")
+    return cleaned
+
+
+class SeedCategoryScript(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    title: str = Field(max_length=120)
+    description: str | None = Field(default=None, max_length=500)
+
+    @field_validator("title")
+    @classmethod
+    def check_title(cls, value: str) -> str:
+        return _require_non_blank_nfc(value, field_name="title")
+
+    @field_validator("description")
+    @classmethod
+    def check_description(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        return _require_non_blank_nfc(value, field_name="description")
+
+
+class SeedCategory(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    logical_key: str
+    slug: str
+    difficulty_level: DifficultyLevel = DifficultyLevel.BEGINNER
+    sort_order: int = Field(ge=0)
+    icon_path: str | None = Field(default=None, max_length=512)
+    needs_review: bool = True
+    review_notes: str | None = None
+    scripts: dict[PunjabiScript, SeedCategoryScript]
+
+    @field_validator("logical_key")
+    @classmethod
+    def check_logical_key(cls, value: str) -> str:
+        if not _LOGICAL_KEY_RE.fullmatch(value):
+            raise ValueError(f"Invalid logical_key: {value}")
+        return value
+
+    @field_validator("slug")
+    @classmethod
+    def check_slug(cls, value: str) -> str:
+        if not _SLUG_RE.fullmatch(value):
+            raise ValueError(f"Invalid slug: {value}")
+        return value
+
+    @model_validator(mode="after")
+    def require_all_three_scripts(self) -> "SeedCategory":
+        missing = {s for s in PunjabiScript if s not in self.scripts}
+        if missing:
+            raise ValueError(f"Category {self.logical_key} missing scripts: {sorted(missing)}")
+        return self
+
+
+class SeedAlphabetScript(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    character: str = Field(max_length=16)
+    letter_name: str = Field(max_length=64)
+    letter_order: int = Field(ge=0)
+    pronunciation_note: str | None = Field(default=None, max_length=255)
+
+    @field_validator("character")
+    @classmethod
+    def check_character(cls, value: str) -> str:
+        return _require_non_blank_nfc(value, field_name="character")
+
+    @field_validator("letter_name")
+    @classmethod
+    def check_letter_name(cls, value: str) -> str:
+        return _require_non_blank_nfc(value, field_name="letter_name")
+
+    @field_validator("pronunciation_note")
+    @classmethod
+    def check_pronunciation_note(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        return _require_non_blank_nfc(value, field_name="pronunciation_note")
+
+
+class SeedAlphabetLetter(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    logical_key: str
+    category_slug: str
+    group: AlphabetGroup
+    difficulty_level: DifficultyLevel = DifficultyLevel.BEGINNER
+    ipa: str | None = Field(default=None, max_length=64)
+    needs_review: bool = True
+    review_notes: str | None = None
+    scripts: dict[PunjabiScript, SeedAlphabetScript]
+
+    @field_validator("logical_key")
+    @classmethod
+    def check_logical_key(cls, value: str) -> str:
+        if not _LOGICAL_KEY_RE.fullmatch(value):
+            raise ValueError(f"Invalid logical_key: {value}")
+        return value
+
+    @model_validator(mode="after")
+    def check_native_scripts_only(self) -> "SeedAlphabetLetter":
+        if PunjabiScript.ROMAN in self.scripts:
+            raise ValueError(
+                f"Alphabet {self.logical_key} must not treat Roman as an independent letter."
+            )
+        if not self.scripts:
+            raise ValueError(
+                f"Alphabet {self.logical_key} must include at least one native script."
+            )
+        return self
+
+
+class SeedExampleSentenceScript(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    sentence_text: str = Field(max_length=500)
+    pronunciation_note: str | None = Field(default=None, max_length=500)
+
+    @field_validator("sentence_text")
+    @classmethod
+    def check_sentence_text(cls, value: str) -> str:
+        return _require_non_blank_nfc(value, field_name="sentence_text")
+
+    @field_validator("pronunciation_note")
+    @classmethod
+    def check_note(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        return _require_non_blank_nfc(value, field_name="pronunciation_note")
+
+
+class SeedExampleSentence(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    logical_key: str
+    sort_order: int = Field(ge=0)
+    difficulty_level: DifficultyLevel = DifficultyLevel.BEGINNER
+    english_translation: str = Field(max_length=500)
+    needs_review: bool = True
+    review_notes: str | None = None
+    scripts: dict[PunjabiScript, SeedExampleSentenceScript]
+
+    @field_validator("logical_key")
+    @classmethod
+    def check_logical_key(cls, value: str) -> str:
+        if not _LOGICAL_KEY_RE.fullmatch(value):
+            raise ValueError(f"Invalid logical_key: {value}")
+        return value
+
+    @field_validator("english_translation")
+    @classmethod
+    def check_translation(cls, value: str) -> str:
+        return _require_non_blank_nfc(value, field_name="english_translation")
+
+    @model_validator(mode="after")
+    def require_all_three_scripts(self) -> "SeedExampleSentence":
+        missing = {s for s in PunjabiScript if s not in self.scripts}
+        if missing:
+            raise ValueError(f"Sentence {self.logical_key} missing scripts: {sorted(missing)}")
+        return self
+
+
+class SeedWordScript(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    word_text: str = Field(max_length=120)
+    starting_letter_key: str | None = None
+    pronunciation_note: str | None = Field(default=None, max_length=255)
+
+    @field_validator("word_text")
+    @classmethod
+    def check_word_text(cls, value: str) -> str:
+        return _require_non_blank_nfc(value, field_name="word_text")
+
+    @field_validator("pronunciation_note")
+    @classmethod
+    def check_note(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        return _require_non_blank_nfc(value, field_name="pronunciation_note")
+
+
+class SeedVocabularyWord(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    logical_key: str
+    category_slug: str
+    difficulty_level: DifficultyLevel = DifficultyLevel.BEGINNER
+    part_of_speech: str | None = Field(default=None, max_length=50)
+    english_meaning: str = Field(max_length=255)
+    ipa: str | None = Field(default=None, max_length=100)
+    needs_review: bool = True
+    review_notes: str | None = None
+    scripts: dict[PunjabiScript, SeedWordScript]
+    sentences: list[SeedExampleSentence] = Field(default_factory=list)
+
+    @field_validator("logical_key")
+    @classmethod
+    def check_logical_key(cls, value: str) -> str:
+        if not _LOGICAL_KEY_RE.fullmatch(value):
+            raise ValueError(f"Invalid logical_key: {value}")
+        return value
+
+    @field_validator("english_meaning")
+    @classmethod
+    def check_meaning(cls, value: str) -> str:
+        return _require_non_blank_nfc(value, field_name="english_meaning")
+
+    @model_validator(mode="after")
+    def require_all_three_scripts(self) -> "SeedVocabularyWord":
+        missing = {s for s in PunjabiScript if s not in self.scripts}
+        if missing:
+            raise ValueError(f"Word {self.logical_key} missing scripts: {sorted(missing)}")
+        return self
+
+
+class SeedDataset(BaseModel):
+    """Complete validated learning seed dataset."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    categories: list[SeedCategory]
+    alphabets: list[SeedAlphabetLetter]
+    vocabulary: list[SeedVocabularyWord]
+
+    @model_validator(mode="after")
+    def validate_cross_references(self) -> "SeedDataset":
+        cat_keys: set[str] = set()
+        cat_slugs: set[str] = set()
+        for cat in self.categories:
+            if cat.logical_key in cat_keys:
+                raise ValueError(f"Duplicate category logical_key: {cat.logical_key}")
+            if cat.slug in cat_slugs:
+                raise ValueError(f"Duplicate category slug: {cat.slug}")
+            cat_keys.add(cat.logical_key)
+            cat_slugs.add(cat.slug)
+
+        letter_scripts_by_key: dict[str, set[PunjabiScript]] = {}
+        seen_letter_orders: set[tuple[PunjabiScript, int]] = set()
+        for letter in self.alphabets:
+            if letter.logical_key in letter_scripts_by_key:
+                raise ValueError(f"Duplicate alphabet logical_key: {letter.logical_key}")
+            if letter.category_slug not in cat_slugs:
+                raise ValueError(
+                    f"Alphabet {letter.logical_key} references unknown category "
+                    f"{letter.category_slug}"
+                )
+            letter_scripts_by_key[letter.logical_key] = set(letter.scripts.keys())
+            for script, script_data in letter.scripts.items():
+                order_key = (script, script_data.letter_order)
+                if order_key in seen_letter_orders:
+                    raise ValueError(
+                        f"Duplicate letter_order {script_data.letter_order} for script {script}"
+                    )
+                seen_letter_orders.add(order_key)
+
+        word_keys: set[str] = set()
+        sentence_keys: set[str] = set()
+        for word in self.vocabulary:
+            if word.logical_key in word_keys:
+                raise ValueError(f"Duplicate word logical_key: {word.logical_key}")
+            word_keys.add(word.logical_key)
+            if word.category_slug not in cat_slugs:
+                raise ValueError(
+                    f"Word {word.logical_key} references unknown category {word.category_slug}"
+                )
+            for script, word_script in word.scripts.items():
+                letter_key = word_script.starting_letter_key
+                if letter_key is not None:
+                    if letter_key not in letter_scripts_by_key:
+                        raise ValueError(
+                            f"Word {word.logical_key} ({script}) references unknown "
+                            f"starting_letter_key: {letter_key}"
+                        )
+                    if script not in letter_scripts_by_key[letter_key]:
+                        raise ValueError(
+                            f"Word {word.logical_key} ({script}) starting_letter_key "
+                            f"{letter_key} does not define script {script}"
+                        )
+
+            seen_sentence_orders: set[int] = set()
+            for sentence in word.sentences:
+                if sentence.logical_key in sentence_keys:
+                    raise ValueError(f"Duplicate sentence logical_key: {sentence.logical_key}")
+                sentence_keys.add(sentence.logical_key)
+                if sentence.sort_order in seen_sentence_orders:
+                    raise ValueError(
+                        f"Duplicate sentence sort_order {sentence.sort_order} "
+                        f"on word {word.logical_key}"
+                    )
+                seen_sentence_orders.add(sentence.sort_order)
+
+        return self
+
+
+def load_and_validate_seed_dataset(data_dir: Path) -> SeedDataset:
+    """Load categories.json, alphabets.json, and vocabulary.json and validate them."""
+    categories_raw = json.loads((data_dir / "categories.json").read_text(encoding="utf-8"))
+    alphabets_raw = json.loads((data_dir / "alphabets.json").read_text(encoding="utf-8"))
+    vocabulary_raw = json.loads((data_dir / "vocabulary.json").read_text(encoding="utf-8"))
+
+    return SeedDataset.model_validate(
+        {
+            "categories": categories_raw,
+            "alphabets": alphabets_raw,
+            "vocabulary": vocabulary_raw,
+        }
+    )

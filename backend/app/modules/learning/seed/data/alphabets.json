@@ -1,0 +1,1304 @@
+[
+  {
+    "logical_key": "letter:gurmukhi:ura",
+    "category_slug": "punjabi-alphabet",
+    "group": "penti_akhri",
+    "difficulty_level": "beginner",
+    "ipa": null,
+    "needs_review": true,
+    "review_notes": "Gurmukhi vowel bearer; confirm child-friendly pronunciation note.",
+    "scripts": {
+      "gurmukhi": {
+        "character": "ੳ",
+        "letter_name": "Ura (ਊੜਾ)",
+        "letter_order": 1,
+        "pronunciation_note": "Vowel bearer for u / o sounds"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:aira",
+    "category_slug": "punjabi-alphabet",
+    "group": "penti_akhri",
+    "difficulty_level": "beginner",
+    "ipa": null,
+    "needs_review": true,
+    "review_notes": "Gurmukhi vowel bearer.",
+    "scripts": {
+      "gurmukhi": {
+        "character": "ਅ",
+        "letter_name": "Aira (ਐੜਾ)",
+        "letter_order": 2,
+        "pronunciation_note": "Vowel bearer for a / aa / ai / au sounds"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:iri",
+    "category_slug": "punjabi-alphabet",
+    "group": "penti_akhri",
+    "difficulty_level": "beginner",
+    "ipa": null,
+    "needs_review": true,
+    "review_notes": "Gurmukhi vowel bearer.",
+    "scripts": {
+      "gurmukhi": {
+        "character": "ੲ",
+        "letter_name": "Iri (ਈੜੀ)",
+        "letter_order": 3,
+        "pronunciation_note": "Vowel bearer for i / ee / e sounds"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:sassa",
+    "category_slug": "punjabi-alphabet",
+    "group": "penti_akhri",
+    "difficulty_level": "beginner",
+    "ipa": "/s/",
+    "needs_review": false,
+    "scripts": {
+      "gurmukhi": {
+        "character": "ਸ",
+        "letter_name": "Sassa (ਸੱਸਾ)",
+        "letter_order": 4,
+        "pronunciation_note": "Like 's' in sun"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:haha",
+    "category_slug": "punjabi-alphabet",
+    "group": "penti_akhri",
+    "difficulty_level": "beginner",
+    "ipa": "/ɦ/",
+    "needs_review": true,
+    "review_notes": "Word-final/medial tone behavior differs from initial /h/.",
+    "scripts": {
+      "gurmukhi": {
+        "character": "ਹ",
+        "letter_name": "Haha (ਹਾਹਾ)",
+        "letter_order": 5,
+        "pronunciation_note": "Like 'h' in hat (initial)"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:kakka",
+    "category_slug": "punjabi-alphabet",
+    "group": "penti_akhri",
+    "difficulty_level": "beginner",
+    "ipa": "/k/",
+    "needs_review": false,
+    "scripts": {
+      "gurmukhi": {
+        "character": "ਕ",
+        "letter_name": "Kakka (ਕੱਕਾ)",
+        "letter_order": 6,
+        "pronunciation_note": "Unaspirated 'k' as in skip"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:khakha",
+    "category_slug": "punjabi-alphabet",
+    "group": "penti_akhri",
+    "difficulty_level": "beginner",
+    "ipa": "/kʰ/",
+    "needs_review": false,
+    "scripts": {
+      "gurmukhi": {
+        "character": "ਖ",
+        "letter_name": "Khakha (ਖੱਖਾ)",
+        "letter_order": 7,
+        "pronunciation_note": "Aspirated 'kh' as in kite"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:gagga",
+    "category_slug": "punjabi-alphabet",
+    "group": "penti_akhri",
+    "difficulty_level": "beginner",
+    "ipa": "/ɡ/",
+    "needs_review": false,
+    "scripts": {
+      "gurmukhi": {
+        "character": "ਗ",
+        "letter_name": "Gagga (ਗੱਗਾ)",
+        "letter_order": 8,
+        "pronunciation_note": "Hard 'g' as in go"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:ghagha",
+    "category_slug": "punjabi-alphabet",
+    "group": "penti_akhri",
+    "difficulty_level": "beginner",
+    "ipa": null,
+    "needs_review": true,
+    "review_notes": "Tonal consonant (k + low tone initially); confirm child-friendly note.",
+    "scripts": {
+      "gurmukhi": {
+        "character": "ਘ",
+        "letter_name": "Ghagha (ਘੱਘਾ)",
+        "letter_order": 9,
+        "pronunciation_note": "Voiced-aspirate tonal 'gh' (low-tone 'k' in modern Punjabi)"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:nganga",
+    "category_slug": "punjabi-alphabet",
+    "group": "penti_akhri",
+    "difficulty_level": "beginner",
+    "ipa": "/ŋ/",
+    "needs_review": true,
+    "review_notes": "Rarely word-initial; confirm pronunciation note.",
+    "scripts": {
+      "gurmukhi": {
+        "character": "ਙ",
+        "letter_name": "Nganga (ਙੰਙਾ)",
+        "letter_order": 10,
+        "pronunciation_note": "Like 'ng' in sing"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:chacha",
+    "category_slug": "punjabi-alphabet",
+    "group": "penti_akhri",
+    "difficulty_level": "beginner",
+    "ipa": "/tʃ/",
+    "needs_review": false,
+    "scripts": {
+      "gurmukhi": {
+        "character": "ਚ",
+        "letter_name": "Chacha (ਚੱਚਾ)",
+        "letter_order": 11,
+        "pronunciation_note": "Unaspirated 'ch' as in chair"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:chhachha",
+    "category_slug": "punjabi-alphabet",
+    "group": "penti_akhri",
+    "difficulty_level": "beginner",
+    "ipa": "/tʃʰ/",
+    "needs_review": false,
+    "scripts": {
+      "gurmukhi": {
+        "character": "ਛ",
+        "letter_name": "Chhachha (ਛੱਛਾ)",
+        "letter_order": 12,
+        "pronunciation_note": "Aspirated 'chh'"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:jajja",
+    "category_slug": "punjabi-alphabet",
+    "group": "penti_akhri",
+    "difficulty_level": "beginner",
+    "ipa": "/dʒ/",
+    "needs_review": false,
+    "scripts": {
+      "gurmukhi": {
+        "character": "ਜ",
+        "letter_name": "Jajja (ਜੱਜਾ)",
+        "letter_order": 13,
+        "pronunciation_note": "Like 'j' in jam"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:jhajha",
+    "category_slug": "punjabi-alphabet",
+    "group": "penti_akhri",
+    "difficulty_level": "beginner",
+    "ipa": null,
+    "needs_review": true,
+    "review_notes": "Tonal consonant; confirm child-friendly note.",
+    "scripts": {
+      "gurmukhi": {
+        "character": "ਝ",
+        "letter_name": "Jhajha (ਝੱਝਾ)",
+        "letter_order": 14,
+        "pronunciation_note": "Tonal 'jh' (low-tone 'ch' initially)"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:nyanya",
+    "category_slug": "punjabi-alphabet",
+    "group": "penti_akhri",
+    "difficulty_level": "beginner",
+    "ipa": "/ɲ/",
+    "needs_review": true,
+    "review_notes": "Confirm pronunciation note.",
+    "scripts": {
+      "gurmukhi": {
+        "character": "ਞ",
+        "letter_name": "Nyanya (ਞੰਞਾ)",
+        "letter_order": 15,
+        "pronunciation_note": "Palatal nasal 'ny' as in canyon"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:tainka",
+    "category_slug": "punjabi-alphabet",
+    "group": "penti_akhri",
+    "difficulty_level": "beginner",
+    "ipa": "/ʈ/",
+    "needs_review": false,
+    "scripts": {
+      "gurmukhi": {
+        "character": "ਟ",
+        "letter_name": "Tainka (ਟੈਂਕਾ)",
+        "letter_order": 16,
+        "pronunciation_note": "Retroflex 't' (tongue curled back)"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:thatha_retroflex",
+    "category_slug": "punjabi-alphabet",
+    "group": "penti_akhri",
+    "difficulty_level": "beginner",
+    "ipa": "/ʈʰ/",
+    "needs_review": false,
+    "scripts": {
+      "gurmukhi": {
+        "character": "ਠ",
+        "letter_name": "Thatha (ਠੱਠਾ)",
+        "letter_order": 17,
+        "pronunciation_note": "Aspirated retroflex 'th'"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:dadda_retroflex",
+    "category_slug": "punjabi-alphabet",
+    "group": "penti_akhri",
+    "difficulty_level": "beginner",
+    "ipa": "/ɖ/",
+    "needs_review": false,
+    "scripts": {
+      "gurmukhi": {
+        "character": "ਡ",
+        "letter_name": "Dadda (ਡੱਡਾ)",
+        "letter_order": 18,
+        "pronunciation_note": "Retroflex 'd' (tongue curled back)"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:dhadda_retroflex",
+    "category_slug": "punjabi-alphabet",
+    "group": "penti_akhri",
+    "difficulty_level": "beginner",
+    "ipa": null,
+    "needs_review": true,
+    "review_notes": "Tonal consonant; confirm child-friendly note.",
+    "scripts": {
+      "gurmukhi": {
+        "character": "ਢ",
+        "letter_name": "Dhadda (ਢੱਢਾ)",
+        "letter_order": 19,
+        "pronunciation_note": "Tonal retroflex 'dh'"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:nana_retroflex",
+    "category_slug": "punjabi-alphabet",
+    "group": "penti_akhri",
+    "difficulty_level": "beginner",
+    "ipa": "/ɳ/",
+    "needs_review": false,
+    "scripts": {
+      "gurmukhi": {
+        "character": "ਣ",
+        "letter_name": "Nana (ਣਾਣਾ)",
+        "letter_order": 20,
+        "pronunciation_note": "Retroflex 'n' (tongue curled back)"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:tatta",
+    "category_slug": "punjabi-alphabet",
+    "group": "penti_akhri",
+    "difficulty_level": "beginner",
+    "ipa": "/t̪/",
+    "needs_review": false,
+    "scripts": {
+      "gurmukhi": {
+        "character": "ਤ",
+        "letter_name": "Tatta (ਤੱਤਾ)",
+        "letter_order": 21,
+        "pronunciation_note": "Soft dental 't' (tongue against teeth)"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:thatha_dental",
+    "category_slug": "punjabi-alphabet",
+    "group": "penti_akhri",
+    "difficulty_level": "beginner",
+    "ipa": "/t̪ʰ/",
+    "needs_review": false,
+    "scripts": {
+      "gurmukhi": {
+        "character": "ਥ",
+        "letter_name": "Thatha (ਥੱਥਾ)",
+        "letter_order": 22,
+        "pronunciation_note": "Aspirated dental 'th'"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:dadda_dental",
+    "category_slug": "punjabi-alphabet",
+    "group": "penti_akhri",
+    "difficulty_level": "beginner",
+    "ipa": "/d̪/",
+    "needs_review": false,
+    "scripts": {
+      "gurmukhi": {
+        "character": "ਦ",
+        "letter_name": "Dadda (ਦੱਦਾ)",
+        "letter_order": 23,
+        "pronunciation_note": "Soft dental 'd' (tongue against teeth)"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:dhadda_dental",
+    "category_slug": "punjabi-alphabet",
+    "group": "penti_akhri",
+    "difficulty_level": "beginner",
+    "ipa": null,
+    "needs_review": true,
+    "review_notes": "Tonal consonant; confirm child-friendly note.",
+    "scripts": {
+      "gurmukhi": {
+        "character": "ਧ",
+        "letter_name": "Dhadda (ਧੱਧਾ)",
+        "letter_order": 24,
+        "pronunciation_note": "Tonal dental 'dh'"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:nanna",
+    "category_slug": "punjabi-alphabet",
+    "group": "penti_akhri",
+    "difficulty_level": "beginner",
+    "ipa": "/n/",
+    "needs_review": false,
+    "scripts": {
+      "gurmukhi": {
+        "character": "ਨ",
+        "letter_name": "Nanna (ਨੱਨਾ)",
+        "letter_order": 25,
+        "pronunciation_note": "Like 'n' in nose"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:pappa",
+    "category_slug": "punjabi-alphabet",
+    "group": "penti_akhri",
+    "difficulty_level": "beginner",
+    "ipa": "/p/",
+    "needs_review": false,
+    "scripts": {
+      "gurmukhi": {
+        "character": "ਪ",
+        "letter_name": "Pappa (ਪੱਪਾ)",
+        "letter_order": 26,
+        "pronunciation_note": "Unaspirated 'p' as in spin"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:phapha",
+    "category_slug": "punjabi-alphabet",
+    "group": "penti_akhri",
+    "difficulty_level": "beginner",
+    "ipa": "/pʰ/",
+    "needs_review": false,
+    "scripts": {
+      "gurmukhi": {
+        "character": "ਫ",
+        "letter_name": "Phapha (ਫੱਫਾ)",
+        "letter_order": 27,
+        "pronunciation_note": "Aspirated 'ph' (with breath, not 'f')"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:babba",
+    "category_slug": "punjabi-alphabet",
+    "group": "penti_akhri",
+    "difficulty_level": "beginner",
+    "ipa": "/b/",
+    "needs_review": false,
+    "scripts": {
+      "gurmukhi": {
+        "character": "ਬ",
+        "letter_name": "Babba (ਬੱਬਾ)",
+        "letter_order": 28,
+        "pronunciation_note": "Like 'b' in ball"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:bhabba",
+    "category_slug": "punjabi-alphabet",
+    "group": "penti_akhri",
+    "difficulty_level": "beginner",
+    "ipa": null,
+    "needs_review": true,
+    "review_notes": "Tonal consonant; confirm child-friendly note.",
+    "scripts": {
+      "gurmukhi": {
+        "character": "ਭ",
+        "letter_name": "Bhabba (ਭੱਭਾ)",
+        "letter_order": 29,
+        "pronunciation_note": "Tonal 'bh' (low-tone 'p' initially)"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:mamma",
+    "category_slug": "punjabi-alphabet",
+    "group": "penti_akhri",
+    "difficulty_level": "beginner",
+    "ipa": "/m/",
+    "needs_review": false,
+    "scripts": {
+      "gurmukhi": {
+        "character": "ਮ",
+        "letter_name": "Mamma (ਮੱਮਾ)",
+        "letter_order": 30,
+        "pronunciation_note": "Like 'm' in moon"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:yayya",
+    "category_slug": "punjabi-alphabet",
+    "group": "penti_akhri",
+    "difficulty_level": "beginner",
+    "ipa": "/j/",
+    "needs_review": false,
+    "scripts": {
+      "gurmukhi": {
+        "character": "ਯ",
+        "letter_name": "Yayya (ਯੱਯਾ)",
+        "letter_order": 31,
+        "pronunciation_note": "Like 'y' in yellow"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:rara",
+    "category_slug": "punjabi-alphabet",
+    "group": "penti_akhri",
+    "difficulty_level": "beginner",
+    "ipa": "/r/",
+    "needs_review": false,
+    "scripts": {
+      "gurmukhi": {
+        "character": "ਰ",
+        "letter_name": "Rara (ਰਾਰਾ)",
+        "letter_order": 32,
+        "pronunciation_note": "Rolled/tapped 'r'"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:lalla",
+    "category_slug": "punjabi-alphabet",
+    "group": "penti_akhri",
+    "difficulty_level": "beginner",
+    "ipa": "/l/",
+    "needs_review": false,
+    "scripts": {
+      "gurmukhi": {
+        "character": "ਲ",
+        "letter_name": "Lalla (ਲੱਲਾ)",
+        "letter_order": 33,
+        "pronunciation_note": "Like 'l' in leaf"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:vava",
+    "category_slug": "punjabi-alphabet",
+    "group": "penti_akhri",
+    "difficulty_level": "beginner",
+    "ipa": "/ʋ/",
+    "needs_review": false,
+    "scripts": {
+      "gurmukhi": {
+        "character": "ਵ",
+        "letter_name": "Vava (ਵਾਵਾ)",
+        "letter_order": 34,
+        "pronunciation_note": "Soft 'v/w' sound"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:rara_retroflex",
+    "category_slug": "punjabi-alphabet",
+    "group": "penti_akhri",
+    "difficulty_level": "beginner",
+    "ipa": "/ɽ/",
+    "needs_review": false,
+    "scripts": {
+      "gurmukhi": {
+        "character": "ੜ",
+        "letter_name": "Rara (ੜਾੜਾ)",
+        "letter_order": 35,
+        "pronunciation_note": "Retroflex flap 'r' (tongue flicked back)"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:pair_bindi_shasha",
+    "category_slug": "punjabi-alphabet",
+    "group": "pair_bindi",
+    "difficulty_level": "intermediate",
+    "ipa": "/ʃ/",
+    "needs_review": true,
+    "review_notes": "Extended Pair Bindi (Naveen Toli) group; kept separate from 35 Penti Akhri.",
+    "scripts": {
+      "gurmukhi": {
+        "character": "ਸ਼",
+        "letter_name": "Shasha (ਸ਼ੱਸ਼ਾ)",
+        "letter_order": 36,
+        "pronunciation_note": "Pair Bindi extended letter: 'sh' as in shoe"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:pair_bindi_khakha",
+    "category_slug": "punjabi-alphabet",
+    "group": "pair_bindi",
+    "difficulty_level": "intermediate",
+    "ipa": "/x/",
+    "needs_review": true,
+    "review_notes": "Extended Pair Bindi (Naveen Toli) group.",
+    "scripts": {
+      "gurmukhi": {
+        "character": "ਖ਼",
+        "letter_name": "Khakha Pair Bindi (ਖ਼ੱਖ਼ਾ)",
+        "letter_order": 37,
+        "pronunciation_note": "Pair Bindi extended letter: uvular/velar 'kh'"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:pair_bindi_gagga",
+    "category_slug": "punjabi-alphabet",
+    "group": "pair_bindi",
+    "difficulty_level": "intermediate",
+    "ipa": "/ɣ/",
+    "needs_review": true,
+    "review_notes": "Extended Pair Bindi (Naveen Toli) group.",
+    "scripts": {
+      "gurmukhi": {
+        "character": "ਗ਼",
+        "letter_name": "Gagga Pair Bindi (ਗ਼ੱਗ਼ਾ)",
+        "letter_order": 38,
+        "pronunciation_note": "Pair Bindi extended letter: voiced 'gh'"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:pair_bindi_zazza",
+    "category_slug": "punjabi-alphabet",
+    "group": "pair_bindi",
+    "difficulty_level": "intermediate",
+    "ipa": "/z/",
+    "needs_review": true,
+    "review_notes": "Extended Pair Bindi (Naveen Toli) group.",
+    "scripts": {
+      "gurmukhi": {
+        "character": "ਜ਼",
+        "letter_name": "Zazza (ਜ਼ੱਜ਼ਾ)",
+        "letter_order": 39,
+        "pronunciation_note": "Pair Bindi extended letter: 'z' as in zoo"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:pair_bindi_faffa",
+    "category_slug": "punjabi-alphabet",
+    "group": "pair_bindi",
+    "difficulty_level": "intermediate",
+    "ipa": "/f/",
+    "needs_review": true,
+    "review_notes": "Extended Pair Bindi (Naveen Toli) group.",
+    "scripts": {
+      "gurmukhi": {
+        "character": "ਫ਼",
+        "letter_name": "Faffa (ਫ਼ੱਫ਼ਾ)",
+        "letter_order": 40,
+        "pronunciation_note": "Pair Bindi extended letter: 'f' as in fish"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:gurmukhi:pair_bindi_lalla",
+    "category_slug": "punjabi-alphabet",
+    "group": "pair_bindi",
+    "difficulty_level": "intermediate",
+    "ipa": "/ɭ/",
+    "needs_review": true,
+    "review_notes": "Extended Pair Bindi (Naveen Toli) group; retroflex lateral.",
+    "scripts": {
+      "gurmukhi": {
+        "character": "ਲ਼",
+        "letter_name": "Lalla Pair Bindi (ਲ਼ੱਲ਼ਾ)",
+        "letter_order": 41,
+        "pronunciation_note": "Pair Bindi extended letter: retroflex 'l'"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:shahmukhi:alif",
+    "category_slug": "punjabi-alphabet",
+    "group": "shahmukhi_core",
+    "difficulty_level": "beginner",
+    "ipa": null,
+    "needs_review": true,
+    "review_notes": "Provisional Shahmukhi inventory/ordering; requires human Punjabi linguistic verification.",
+    "scripts": {
+      "shahmukhi": {
+        "character": "ا",
+        "letter_name": "Alif (الف)",
+        "letter_order": 1,
+        "pronunciation_note": "Open vowel / carrier 'a'"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:shahmukhi:bey",
+    "category_slug": "punjabi-alphabet",
+    "group": "shahmukhi_core",
+    "difficulty_level": "beginner",
+    "ipa": "/b/",
+    "needs_review": true,
+    "review_notes": "Provisional Shahmukhi inventory/ordering.",
+    "scripts": {
+      "shahmukhi": {
+        "character": "ب",
+        "letter_name": "Bey (بے)",
+        "letter_order": 2,
+        "pronunciation_note": "Like 'b' in ball"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:shahmukhi:pey",
+    "category_slug": "punjabi-alphabet",
+    "group": "shahmukhi_core",
+    "difficulty_level": "beginner",
+    "ipa": "/p/",
+    "needs_review": true,
+    "review_notes": "Provisional Shahmukhi inventory/ordering.",
+    "scripts": {
+      "shahmukhi": {
+        "character": "پ",
+        "letter_name": "Pey (پے)",
+        "letter_order": 3,
+        "pronunciation_note": "Like 'p' in pen"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:shahmukhi:tey",
+    "category_slug": "punjabi-alphabet",
+    "group": "shahmukhi_core",
+    "difficulty_level": "beginner",
+    "ipa": "/t̪/",
+    "needs_review": true,
+    "review_notes": "Provisional Shahmukhi inventory/ordering.",
+    "scripts": {
+      "shahmukhi": {
+        "character": "ت",
+        "letter_name": "Tey (تے)",
+        "letter_order": 4,
+        "pronunciation_note": "Soft dental 't'"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:shahmukhi:ttey",
+    "category_slug": "punjabi-alphabet",
+    "group": "shahmukhi_core",
+    "difficulty_level": "beginner",
+    "ipa": "/ʈ/",
+    "needs_review": true,
+    "review_notes": "Provisional Shahmukhi inventory/ordering.",
+    "scripts": {
+      "shahmukhi": {
+        "character": "ٹ",
+        "letter_name": "Ttey (ٹے)",
+        "letter_order": 5,
+        "pronunciation_note": "Retroflex 't'"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:shahmukhi:sey",
+    "category_slug": "punjabi-alphabet",
+    "group": "shahmukhi_core",
+    "difficulty_level": "beginner",
+    "ipa": "/s/",
+    "needs_review": true,
+    "review_notes": "Provisional Shahmukhi inventory/ordering.",
+    "scripts": {
+      "shahmukhi": {
+        "character": "ث",
+        "letter_name": "Sey (ثے)",
+        "letter_order": 6,
+        "pronunciation_note": "Pronounced 's' in Punjabi"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:shahmukhi:jeem",
+    "category_slug": "punjabi-alphabet",
+    "group": "shahmukhi_core",
+    "difficulty_level": "beginner",
+    "ipa": "/dʒ/",
+    "needs_review": true,
+    "review_notes": "Provisional Shahmukhi inventory/ordering.",
+    "scripts": {
+      "shahmukhi": {
+        "character": "ج",
+        "letter_name": "Jeem (جیم)",
+        "letter_order": 7,
+        "pronunciation_note": "Like 'j' in jam"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:shahmukhi:chey",
+    "category_slug": "punjabi-alphabet",
+    "group": "shahmukhi_core",
+    "difficulty_level": "beginner",
+    "ipa": "/tʃ/",
+    "needs_review": true,
+    "review_notes": "Provisional Shahmukhi inventory/ordering.",
+    "scripts": {
+      "shahmukhi": {
+        "character": "چ",
+        "letter_name": "Chey (چے)",
+        "letter_order": 8,
+        "pronunciation_note": "Like 'ch' in chair"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:shahmukhi:bari_hey",
+    "category_slug": "punjabi-alphabet",
+    "group": "shahmukhi_core",
+    "difficulty_level": "beginner",
+    "ipa": "/ɦ/",
+    "needs_review": true,
+    "review_notes": "Provisional Shahmukhi inventory/ordering.",
+    "scripts": {
+      "shahmukhi": {
+        "character": "ح",
+        "letter_name": "Bari Hey (حے)",
+        "letter_order": 9,
+        "pronunciation_note": "Like 'h' in hat"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:shahmukhi:khey",
+    "category_slug": "punjabi-alphabet",
+    "group": "shahmukhi_core",
+    "difficulty_level": "beginner",
+    "ipa": "/x/",
+    "needs_review": true,
+    "review_notes": "Provisional Shahmukhi inventory/ordering.",
+    "scripts": {
+      "shahmukhi": {
+        "character": "خ",
+        "letter_name": "Khey (خے)",
+        "letter_order": 10,
+        "pronunciation_note": "Velar/uvular 'kh'"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:shahmukhi:daal",
+    "category_slug": "punjabi-alphabet",
+    "group": "shahmukhi_core",
+    "difficulty_level": "beginner",
+    "ipa": "/d̪/",
+    "needs_review": true,
+    "review_notes": "Provisional Shahmukhi inventory/ordering.",
+    "scripts": {
+      "shahmukhi": {
+        "character": "د",
+        "letter_name": "Daal (دال)",
+        "letter_order": 11,
+        "pronunciation_note": "Soft dental 'd'"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:shahmukhi:ddaal",
+    "category_slug": "punjabi-alphabet",
+    "group": "shahmukhi_core",
+    "difficulty_level": "beginner",
+    "ipa": "/ɖ/",
+    "needs_review": true,
+    "review_notes": "Provisional Shahmukhi inventory/ordering.",
+    "scripts": {
+      "shahmukhi": {
+        "character": "ڈ",
+        "letter_name": "Ddaal (ڈال)",
+        "letter_order": 12,
+        "pronunciation_note": "Retroflex 'd'"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:shahmukhi:zaal",
+    "category_slug": "punjabi-alphabet",
+    "group": "shahmukhi_core",
+    "difficulty_level": "beginner",
+    "ipa": "/z/",
+    "needs_review": true,
+    "review_notes": "Provisional Shahmukhi inventory/ordering.",
+    "scripts": {
+      "shahmukhi": {
+        "character": "ذ",
+        "letter_name": "Zaal (ذال)",
+        "letter_order": 13,
+        "pronunciation_note": "Like 'z' in zoo"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:shahmukhi:rey",
+    "category_slug": "punjabi-alphabet",
+    "group": "shahmukhi_core",
+    "difficulty_level": "beginner",
+    "ipa": "/r/",
+    "needs_review": true,
+    "review_notes": "Provisional Shahmukhi inventory/ordering.",
+    "scripts": {
+      "shahmukhi": {
+        "character": "ر",
+        "letter_name": "Rey (رے)",
+        "letter_order": 14,
+        "pronunciation_note": "Rolled/tapped 'r'"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:shahmukhi:rrey",
+    "category_slug": "punjabi-alphabet",
+    "group": "shahmukhi_core",
+    "difficulty_level": "beginner",
+    "ipa": "/ɽ/",
+    "needs_review": true,
+    "review_notes": "Provisional Shahmukhi inventory/ordering.",
+    "scripts": {
+      "shahmukhi": {
+        "character": "ڑ",
+        "letter_name": "Rrey (ڑے)",
+        "letter_order": 15,
+        "pronunciation_note": "Retroflex flap 'r'"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:shahmukhi:zey",
+    "category_slug": "punjabi-alphabet",
+    "group": "shahmukhi_core",
+    "difficulty_level": "beginner",
+    "ipa": "/z/",
+    "needs_review": true,
+    "review_notes": "Provisional Shahmukhi inventory/ordering.",
+    "scripts": {
+      "shahmukhi": {
+        "character": "ز",
+        "letter_name": "Zey (زے)",
+        "letter_order": 16,
+        "pronunciation_note": "Like 'z' in zoo"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:shahmukhi:zhey",
+    "category_slug": "punjabi-alphabet",
+    "group": "shahmukhi_core",
+    "difficulty_level": "beginner",
+    "ipa": "/ʒ/",
+    "needs_review": true,
+    "review_notes": "Provisional Shahmukhi inventory/ordering.",
+    "scripts": {
+      "shahmukhi": {
+        "character": "ژ",
+        "letter_name": "Zhey (ژے)",
+        "letter_order": 17,
+        "pronunciation_note": "Like 's' in measure"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:shahmukhi:seen",
+    "category_slug": "punjabi-alphabet",
+    "group": "shahmukhi_core",
+    "difficulty_level": "beginner",
+    "ipa": "/s/",
+    "needs_review": true,
+    "review_notes": "Provisional Shahmukhi inventory/ordering.",
+    "scripts": {
+      "shahmukhi": {
+        "character": "س",
+        "letter_name": "Seen (سین)",
+        "letter_order": 18,
+        "pronunciation_note": "Like 's' in sun"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:shahmukhi:sheen",
+    "category_slug": "punjabi-alphabet",
+    "group": "shahmukhi_core",
+    "difficulty_level": "beginner",
+    "ipa": "/ʃ/",
+    "needs_review": true,
+    "review_notes": "Provisional Shahmukhi inventory/ordering.",
+    "scripts": {
+      "shahmukhi": {
+        "character": "ش",
+        "letter_name": "Sheen (شین)",
+        "letter_order": 19,
+        "pronunciation_note": "Like 'sh' in shoe"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:shahmukhi:suad",
+    "category_slug": "punjabi-alphabet",
+    "group": "shahmukhi_core",
+    "difficulty_level": "beginner",
+    "ipa": "/s/",
+    "needs_review": true,
+    "review_notes": "Provisional Shahmukhi inventory/ordering.",
+    "scripts": {
+      "shahmukhi": {
+        "character": "ص",
+        "letter_name": "Suad (صاد)",
+        "letter_order": 20,
+        "pronunciation_note": "Pronounced 's' in Punjabi"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:shahmukhi:zuad",
+    "category_slug": "punjabi-alphabet",
+    "group": "shahmukhi_core",
+    "difficulty_level": "beginner",
+    "ipa": "/z/",
+    "needs_review": true,
+    "review_notes": "Provisional Shahmukhi inventory/ordering.",
+    "scripts": {
+      "shahmukhi": {
+        "character": "ض",
+        "letter_name": "Zuad (ضاد)",
+        "letter_order": 21,
+        "pronunciation_note": "Pronounced 'z' in Punjabi"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:shahmukhi:toy",
+    "category_slug": "punjabi-alphabet",
+    "group": "shahmukhi_core",
+    "difficulty_level": "beginner",
+    "ipa": "/t̪/",
+    "needs_review": true,
+    "review_notes": "Provisional Shahmukhi inventory/ordering.",
+    "scripts": {
+      "shahmukhi": {
+        "character": "ط",
+        "letter_name": "Toy (طوئے)",
+        "letter_order": 22,
+        "pronunciation_note": "Pronounced dental 't' in Punjabi"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:shahmukhi:zoy",
+    "category_slug": "punjabi-alphabet",
+    "group": "shahmukhi_core",
+    "difficulty_level": "beginner",
+    "ipa": "/z/",
+    "needs_review": true,
+    "review_notes": "Provisional Shahmukhi inventory/ordering.",
+    "scripts": {
+      "shahmukhi": {
+        "character": "ظ",
+        "letter_name": "Zoy (ظوئے)",
+        "letter_order": 23,
+        "pronunciation_note": "Pronounced 'z' in Punjabi"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:shahmukhi:ain",
+    "category_slug": "punjabi-alphabet",
+    "group": "shahmukhi_core",
+    "difficulty_level": "beginner",
+    "ipa": null,
+    "needs_review": true,
+    "review_notes": "Provisional Shahmukhi inventory/ordering.",
+    "scripts": {
+      "shahmukhi": {
+        "character": "ع",
+        "letter_name": "Ain (عین)",
+        "letter_order": 24,
+        "pronunciation_note": "Vowel carrier in Punjabi"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:shahmukhi:ghain",
+    "category_slug": "punjabi-alphabet",
+    "group": "shahmukhi_core",
+    "difficulty_level": "beginner",
+    "ipa": "/ɣ/",
+    "needs_review": true,
+    "review_notes": "Provisional Shahmukhi inventory/ordering.",
+    "scripts": {
+      "shahmukhi": {
+        "character": "غ",
+        "letter_name": "Ghain (غین)",
+        "letter_order": 25,
+        "pronunciation_note": "Voiced 'gh'"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:shahmukhi:fey",
+    "category_slug": "punjabi-alphabet",
+    "group": "shahmukhi_core",
+    "difficulty_level": "beginner",
+    "ipa": "/f/",
+    "needs_review": true,
+    "review_notes": "Provisional Shahmukhi inventory/ordering.",
+    "scripts": {
+      "shahmukhi": {
+        "character": "ف",
+        "letter_name": "Fey (فے)",
+        "letter_order": 26,
+        "pronunciation_note": "Like 'f' in fish"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:shahmukhi:qaaf",
+    "category_slug": "punjabi-alphabet",
+    "group": "shahmukhi_core",
+    "difficulty_level": "beginner",
+    "ipa": "/q/",
+    "needs_review": true,
+    "review_notes": "Provisional Shahmukhi inventory/ordering.",
+    "scripts": {
+      "shahmukhi": {
+        "character": "ق",
+        "letter_name": "Qaaf (قاف)",
+        "letter_order": 27,
+        "pronunciation_note": "Deep 'q' / 'k'"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:shahmukhi:kaaf",
+    "category_slug": "punjabi-alphabet",
+    "group": "shahmukhi_core",
+    "difficulty_level": "beginner",
+    "ipa": "/k/",
+    "needs_review": true,
+    "review_notes": "Provisional Shahmukhi inventory/ordering.",
+    "scripts": {
+      "shahmukhi": {
+        "character": "ک",
+        "letter_name": "Kaaf (کاف)",
+        "letter_order": 28,
+        "pronunciation_note": "Like 'k' in kite"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:shahmukhi:gaaf",
+    "category_slug": "punjabi-alphabet",
+    "group": "shahmukhi_core",
+    "difficulty_level": "beginner",
+    "ipa": "/ɡ/",
+    "needs_review": true,
+    "review_notes": "Provisional Shahmukhi inventory/ordering.",
+    "scripts": {
+      "shahmukhi": {
+        "character": "گ",
+        "letter_name": "Gaaf (گاف)",
+        "letter_order": 29,
+        "pronunciation_note": "Hard 'g' as in go"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:shahmukhi:laam",
+    "category_slug": "punjabi-alphabet",
+    "group": "shahmukhi_core",
+    "difficulty_level": "beginner",
+    "ipa": "/l/",
+    "needs_review": true,
+    "review_notes": "Provisional Shahmukhi inventory/ordering; retroflex lateral pending Unicode review.",
+    "scripts": {
+      "shahmukhi": {
+        "character": "ل",
+        "letter_name": "Laam (لام)",
+        "letter_order": 30,
+        "pronunciation_note": "Like 'l' in leaf"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:shahmukhi:meem",
+    "category_slug": "punjabi-alphabet",
+    "group": "shahmukhi_core",
+    "difficulty_level": "beginner",
+    "ipa": "/m/",
+    "needs_review": true,
+    "review_notes": "Provisional Shahmukhi inventory/ordering.",
+    "scripts": {
+      "shahmukhi": {
+        "character": "م",
+        "letter_name": "Meem (میم)",
+        "letter_order": 31,
+        "pronunciation_note": "Like 'm' in moon"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:shahmukhi:noon",
+    "category_slug": "punjabi-alphabet",
+    "group": "shahmukhi_core",
+    "difficulty_level": "beginner",
+    "ipa": "/n/",
+    "needs_review": true,
+    "review_notes": "Provisional Shahmukhi inventory/ordering; retroflex ݨ/noon ghunna pending review.",
+    "scripts": {
+      "shahmukhi": {
+        "character": "ن",
+        "letter_name": "Noon (نون)",
+        "letter_order": 32,
+        "pronunciation_note": "Like 'n' in nose"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:shahmukhi:wao",
+    "category_slug": "punjabi-alphabet",
+    "group": "shahmukhi_core",
+    "difficulty_level": "beginner",
+    "ipa": null,
+    "needs_review": true,
+    "review_notes": "Provisional Shahmukhi inventory/ordering.",
+    "scripts": {
+      "shahmukhi": {
+        "character": "و",
+        "letter_name": "Wao (واؤ)",
+        "letter_order": 33,
+        "pronunciation_note": "Consonant 'v/w' or vowel 'oo/o/au'"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:shahmukhi:chhoti_hey",
+    "category_slug": "punjabi-alphabet",
+    "group": "shahmukhi_core",
+    "difficulty_level": "beginner",
+    "ipa": "/ɦ/",
+    "needs_review": true,
+    "review_notes": "Provisional Shahmukhi inventory/ordering; do-chashmi he (ھ) pending review.",
+    "scripts": {
+      "shahmukhi": {
+        "character": "ہ",
+        "letter_name": "Chhoti Hey (ہ)",
+        "letter_order": 34,
+        "pronunciation_note": "Like 'h' in hat"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:shahmukhi:hamza",
+    "category_slug": "punjabi-alphabet",
+    "group": "shahmukhi_core",
+    "difficulty_level": "beginner",
+    "ipa": null,
+    "needs_review": true,
+    "review_notes": "Provisional Shahmukhi inventory/ordering.",
+    "scripts": {
+      "shahmukhi": {
+        "character": "ء",
+        "letter_name": "Hamza (ہمزہ)",
+        "letter_order": 35,
+        "pronunciation_note": "Vowel separator"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:shahmukhi:chhoti_ye",
+    "category_slug": "punjabi-alphabet",
+    "group": "shahmukhi_core",
+    "difficulty_level": "beginner",
+    "ipa": null,
+    "needs_review": true,
+    "review_notes": "Provisional Shahmukhi inventory/ordering.",
+    "scripts": {
+      "shahmukhi": {
+        "character": "ی",
+        "letter_name": "Chhoti Ye (چھوٹی یے)",
+        "letter_order": 36,
+        "pronunciation_note": "Consonant 'y' or vowel 'ee'"
+      }
+    }
+  },
+  {
+    "logical_key": "letter:shahmukhi:bari_ye",
+    "category_slug": "punjabi-alphabet",
+    "group": "shahmukhi_core",
+    "difficulty_level": "beginner",
+    "ipa": null,
+    "needs_review": true,
+    "review_notes": "Provisional Shahmukhi inventory/ordering.",
+    "scripts": {
+      "shahmukhi": {
+        "character": "ے",
+        "letter_name": "Bari Ye (بڑی یے)",
+        "letter_order": 37,
+        "pronunciation_note": "Long 'e/ai' vowel at word end"
+      }
+    }
+  }
+]
