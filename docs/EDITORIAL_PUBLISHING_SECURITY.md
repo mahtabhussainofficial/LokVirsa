@@ -16,13 +16,19 @@
 
 ---
 
-## 2. Least-Privilege Editorial Role Proposal (Non-Superuser)
+## 2. Least-Privilege Editorial Role (`lokvirsa_publisher`) — Migration `20261205_0006`
 
-Do **not** use `postgres` or a `SUPERUSER` role for routine editorial publishing. Provision a dedicated non-superuser role (`lokvirsa_publisher`) with only the privileges genuinely needed:
+Migration `20261205_0006_provision_lokvirsa_publisher_rls.py` provisions the non-superuser, non-`BYPASSRLS`, non-table-owner role `lokvirsa_publisher` (`NOLOGIN` by default so no password is stored in version control) with only the privileges genuinely needed:
 - `SELECT, UPDATE` on the 10 parent and script tables (`learning_categories`, `learning_category_scripts`, `alphabet_letters`, `alphabet_letter_scripts`, `vocabulary_words`, `vocabulary_word_scripts`, `example_sentences`, `example_sentence_scripts`, `lessons`, `lesson_scripts`)
 - `SELECT` only on `public.lesson_steps`
 - `SELECT, INSERT` only on `public.editorial_audit_logs` (append-only audit trail)
 - No `DELETE`, no `DDL`, and no access to `auth.*` or `public.profiles`.
+
+After reviewing and applying `20261205_0006`, an operator enables login and sets a strong secret out-of-band in Supabase:
+
+```sql
+ALTER ROLE lokvirsa_publisher LOGIN PASSWORD '<strong-secret>';
+```
 
 ```sql
 -- Proposal only — review before applying in Supabase SQL Editor / migration.

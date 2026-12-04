@@ -19,6 +19,7 @@ from app.modules.learning.models import (
 )
 from app.modules.learning.publishing.cli import build_parser, main
 from app.modules.learning.publishing.credentials import (
+    _REQUIRED_RLS_POLICIES,
     _REQUIRED_TABLE_PRIVILEGES,
     PublishCredentialError,
     create_publish_engine,
@@ -45,6 +46,7 @@ SENT_ID = UUID("550e8400-e29b-41d4-a716-446655440401")
 LESSON_ID = UUID("550e8400-e29b-41d4-a716-446655440501")
 
 _ALL_PRIVS_TRUE = (True,) * len(_REQUIRED_TABLE_PRIVILEGES)
+_ALL_POLICIES_COUNT = len(_REQUIRED_RLS_POLICIES)
 
 
 def _scalar_res(val: object) -> MagicMock:
@@ -77,12 +79,105 @@ def test_create_publish_engine_never_falls_back_to_runtime_database_url() -> Non
 @pytest.mark.parametrize(
     ("role_row", "expected_msg"),
     [
-        (("anon", True, False, *_ALL_PRIVS_TRUE), "not permitted"),
-        (("authenticated", False, True, *_ALL_PRIVS_TRUE), "not permitted"),
-        (("custom_auth_member", False, True, *_ALL_PRIVS_TRUE), "not permitted"),
-        (("lokvirsa_reader", False, False, False, *_ALL_PRIVS_TRUE[1:]), "lacks required"),
         (
-            ("lokvirsa_reader", False, False, *_ALL_PRIVS_TRUE[:-1], False),
+            ("anon", True, False, False, False, False, _ALL_POLICIES_COUNT, *_ALL_PRIVS_TRUE),
+            "not permitted",
+        ),
+        (
+            (
+                "authenticated",
+                False,
+                True,
+                False,
+                False,
+                False,
+                _ALL_POLICIES_COUNT,
+                *_ALL_PRIVS_TRUE,
+            ),
+            "not permitted",
+        ),
+        (
+            (
+                "custom_auth_member",
+                False,
+                True,
+                False,
+                False,
+                False,
+                _ALL_POLICIES_COUNT,
+                *_ALL_PRIVS_TRUE,
+            ),
+            "not permitted",
+        ),
+        (
+            ("postgres", False, False, True, False, False, _ALL_POLICIES_COUNT, *_ALL_PRIVS_TRUE),
+            "superuser",
+        ),
+        (
+            (
+                "bypass_role",
+                False,
+                False,
+                False,
+                True,
+                False,
+                _ALL_POLICIES_COUNT,
+                *_ALL_PRIVS_TRUE,
+            ),
+            "BYPASSRLS",
+        ),
+        (
+            (
+                "table_owner",
+                False,
+                False,
+                False,
+                False,
+                True,
+                _ALL_POLICIES_COUNT,
+                *_ALL_PRIVS_TRUE,
+            ),
+            "owns protected content tables",
+        ),
+        (
+            (
+                "lokvirsa_publisher",
+                False,
+                False,
+                False,
+                False,
+                False,
+                _ALL_POLICIES_COUNT - 1,
+                *_ALL_PRIVS_TRUE,
+            ),
+            "missing required editorial RLS policies",
+        ),
+        (
+            (
+                "lokvirsa_reader",
+                False,
+                False,
+                False,
+                False,
+                False,
+                _ALL_POLICIES_COUNT,
+                False,
+                *_ALL_PRIVS_TRUE[1:],
+            ),
+            "lacks required",
+        ),
+        (
+            (
+                "lokvirsa_reader",
+                False,
+                False,
+                False,
+                False,
+                False,
+                _ALL_POLICIES_COUNT,
+                *_ALL_PRIVS_TRUE[:-1],
+                False,
+            ),
             "editorial_audit_logs",
         ),
     ],
@@ -94,10 +189,22 @@ async def test_validate_publisher_role_rejects_public_or_unprivileged_roles(
     session = AsyncMock(spec=AsyncSession)
     session.in_transaction.return_value = True
     res = MagicMock()
-    res.one.return_value = role_row
+    res.one_or_none.return_value = role_row
     session.execute.return_value = res
 
     with pytest.raises(PublishCredentialError, match=expected_msg):
+        await validate_publisher_role(session)
+
+
+@pytest.mark.anyio
+async def test_validate_publisher_role_fails_closed_when_role_metadata_missing() -> None:
+    session = AsyncMock(spec=AsyncSession)
+    session.in_transaction.return_value = True
+    res = MagicMock()
+    res.one_or_none.return_value = None
+    session.execute.return_value = res
+
+    with pytest.raises(PublishCredentialError, match="Unable to verify database role metadata"):
         await validate_publisher_role(session)
 
 
@@ -106,7 +213,16 @@ async def test_validate_publisher_role_accepts_editorial_role() -> None:
     session = AsyncMock(spec=AsyncSession)
     session.in_transaction.return_value = True
     res = MagicMock()
-    res.one.return_value = ("lokvirsa_publisher", False, False, *_ALL_PRIVS_TRUE)
+    res.one_or_none.return_value = (
+        "lokvirsa_publisher",
+        False,
+        False,
+        False,
+        False,
+        False,
+        _ALL_POLICIES_COUNT,
+        *_ALL_PRIVS_TRUE,
+    )
     session.execute.return_value = res
 
     role = await validate_publisher_role(session)

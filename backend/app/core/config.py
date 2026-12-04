@@ -1,7 +1,8 @@
 from functools import lru_cache
 from typing import Literal
+from urllib.parse import urlsplit
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 AppEnv = Literal["development", "test", "staging", "production"]
@@ -91,9 +92,29 @@ class Settings(BaseSettings):
         cleaned = value.strip().rstrip("/")
         if not cleaned:
             return None
-        if not cleaned.startswith(("https://", "http://")):
-            raise ValueError("Supabase URLs must start with 'https://' or 'http://'.")
+        parsed = urlsplit(cleaned)
+        if parsed.scheme not in {"http", "https"} or not parsed.netloc or not parsed.hostname:
+            raise ValueError(
+                "Supabase URLs must be valid 'http://' or 'https://' URLs with a host."
+            )
         return cleaned
+
+    @model_validator(mode="after")
+    def enforce_https_supabase_urls_outside_development(self) -> "Settings":
+        """Require HTTPS for Supabase URL, issuer, and JWKS outside development."""
+        if self.is_development:
+            return self
+
+        for field_name, url_value in (
+            ("supabase_url", self.supabase_url),
+            ("supabase_jwt_issuer", self.supabase_jwt_issuer),
+            ("supabase_jwks_url", self.supabase_jwks_url),
+        ):
+            if url_value is not None and urlsplit(url_value).scheme != "https":
+                raise ValueError(
+                    f"{field_name} must use 'https://' in {self.app_env} environments."
+                )
+        return self
 
     @field_validator("supabase_jwt_audience")
     @classmethod

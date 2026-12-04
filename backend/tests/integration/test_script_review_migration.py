@@ -48,7 +48,7 @@ def test_script_review_migration_offline_sql_upgrade_and_downgrade(
     try:
         cfg = _get_alembic_config()
         script = ScriptDirectory.from_config(cfg)
-        assert script.get_heads() == ["20261205_0005"]
+        assert script.get_heads() == ["20261205_0006"]
         rev = script.get_revision("20261205_0004")
         assert rev is not None
         assert rev.down_revision == "20261204_0003"

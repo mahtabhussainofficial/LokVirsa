@@ -67,6 +67,49 @@ def test_settings_supabase_url_derivation_and_validation() -> None:
         Settings(supabase_jwt_audience="   ")
 
 
+def test_settings_supabase_urls_enforce_https_outside_development() -> None:
+    # Development allows local HTTP URLs as well as HTTPS.
+    dev_settings = Settings(
+        app_env="development",
+        supabase_url="http://127.0.0.1:54321/",
+        supabase_jwt_issuer="http://127.0.0.1:54321/auth/v1",
+        supabase_jwks_url="http://127.0.0.1:54321/auth/v1/.well-known/jwks.json",
+    )
+    assert dev_settings.supabase_url == "http://127.0.0.1:54321"
+    assert dev_settings.resolved_supabase_jwt_issuer == "http://127.0.0.1:54321/auth/v1"
+
+    # Production, staging, and test must reject plaintext HTTP on any Supabase URL field.
+    for env in ("test", "staging", "production"):
+        with pytest.raises(ValidationError, match="https://"):
+            Settings(app_env=env, supabase_url="http://project.supabase.co")
+        with pytest.raises(ValidationError, match="https://"):
+            Settings(app_env=env, supabase_jwt_issuer="http://project.supabase.co/auth/v1")
+        with pytest.raises(ValidationError, match="https://"):
+            Settings(
+                app_env=env,
+                supabase_jwks_url="http://project.supabase.co/auth/v1/.well-known/jwks.json",
+            )
+
+        # HTTPS succeeds in non-development environments.
+        https_settings = Settings(
+            app_env=env,
+            supabase_url="https://project.supabase.co/",
+            supabase_jwt_issuer="https://project.supabase.co/auth/v1/",
+            supabase_jwks_url="https://project.supabase.co/auth/v1/.well-known/jwks.json",
+        )
+        assert https_settings.supabase_url == "https://project.supabase.co"
+        assert https_settings.resolved_supabase_jwt_issuer == "https://project.supabase.co/auth/v1"
+
+    # Reject malformed URLs, missing hosts, and unsupported schemes even in development.
+    for bad_url in ("https://", "https:///auth/v1", "https://:443", "ftp://host", "not-a-url"):
+        with pytest.raises(ValidationError):
+            Settings(app_env="development", supabase_url=bad_url)
+        with pytest.raises(ValidationError):
+            Settings(app_env="development", supabase_jwt_issuer=bad_url)
+        with pytest.raises(ValidationError):
+            Settings(app_env="development", supabase_jwks_url=bad_url)
+
+
 @pytest.mark.anyio
 async def test_jwks_caching_and_key_rotation() -> None:
     key1, jwk1 = _generate_ec_keypair("key-1")
