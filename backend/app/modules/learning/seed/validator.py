@@ -6,6 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from app.modules.learning.lesson_models import LessonStepType
 from app.modules.learning.models import DifficultyLevel
 from app.modules.profiles.models import PunjabiScript
 
@@ -239,6 +240,78 @@ class SeedVocabularyWord(BaseModel):
         return self
 
 
+class SeedLessonScript(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    title: str = Field(max_length=150)
+    summary: str | None = Field(default=None, max_length=500)
+
+    @field_validator("title")
+    @classmethod
+    def check_title(cls, value: str) -> str:
+        return _require_non_blank_nfc(value, field_name="title")
+
+    @field_validator("summary")
+    @classmethod
+    def check_summary(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        return _require_non_blank_nfc(value, field_name="summary")
+
+
+class SeedLessonStep(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    logical_key: str
+    step_order: int = Field(ge=0)
+    step_type: LessonStepType
+    target_key: str
+
+    @field_validator("logical_key", "target_key")
+    @classmethod
+    def check_keys(cls, value: str) -> str:
+        if not _LOGICAL_KEY_RE.fullmatch(value):
+            raise ValueError(f"Invalid key: {value}")
+        return value
+
+
+class SeedLesson(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    logical_key: str
+    slug: str
+    category_slug: str
+    difficulty_level: DifficultyLevel = DifficultyLevel.BEGINNER
+    sort_order: int = Field(ge=0)
+    estimated_minutes: int = Field(default=5, ge=1)
+    needs_review: bool = True
+    review_notes: str | None = None
+    scripts: dict[PunjabiScript, SeedLessonScript]
+    steps: list[SeedLessonStep]
+
+    @field_validator("logical_key")
+    @classmethod
+    def check_logical_key(cls, value: str) -> str:
+        if not _LOGICAL_KEY_RE.fullmatch(value):
+            raise ValueError(f"Invalid logical_key: {value}")
+        return value
+
+    @field_validator("slug")
+    @classmethod
+    def check_slug(cls, value: str) -> str:
+        if not _SLUG_RE.fullmatch(value):
+            raise ValueError(f"Invalid slug: {value}")
+        return value
+
+    @model_validator(mode="after")
+    def require_scripts_and_steps(self) -> "SeedLesson":
+        if not self.scripts:
+            raise ValueError(f"Lesson {self.logical_key} must include at least one script.")
+        if not self.steps:
+            raise ValueError(f"Lesson {self.logical_key} must include at least one step.")
+        return self
+
+
 class SeedDataset(BaseModel):
     """Complete validated learning seed dataset."""
 
@@ -247,6 +320,7 @@ class SeedDataset(BaseModel):
     categories: list[SeedCategory]
     alphabets: list[SeedAlphabetLetter]
     vocabulary: list[SeedVocabularyWord]
+    lessons: list[SeedLesson] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def validate_cross_references(self) -> "SeedDataset":
@@ -279,12 +353,12 @@ class SeedDataset(BaseModel):
                     )
                 seen_letter_orders.add(order_key)
 
-        word_keys: set[str] = set()
-        sentence_keys: set[str] = set()
+        word_scripts_by_key: dict[str, set[PunjabiScript]] = {}
+        sentence_scripts_by_key: dict[str, set[PunjabiScript]] = {}
         for word in self.vocabulary:
-            if word.logical_key in word_keys:
+            if word.logical_key in word_scripts_by_key:
                 raise ValueError(f"Duplicate word logical_key: {word.logical_key}")
-            word_keys.add(word.logical_key)
+            word_scripts_by_key[word.logical_key] = set(word.scripts.keys())
             if word.category_slug not in cat_slugs:
                 raise ValueError(
                     f"Word {word.logical_key} references unknown category {word.category_slug}"
@@ -305,9 +379,9 @@ class SeedDataset(BaseModel):
 
             seen_sentence_orders: set[int] = set()
             for sentence in word.sentences:
-                if sentence.logical_key in sentence_keys:
+                if sentence.logical_key in sentence_scripts_by_key:
                     raise ValueError(f"Duplicate sentence logical_key: {sentence.logical_key}")
-                sentence_keys.add(sentence.logical_key)
+                sentence_scripts_by_key[sentence.logical_key] = set(sentence.scripts.keys())
                 if sentence.sort_order in seen_sentence_orders:
                     raise ValueError(
                         f"Duplicate sentence sort_order {sentence.sort_order} "
@@ -315,19 +389,82 @@ class SeedDataset(BaseModel):
                     )
                 seen_sentence_orders.add(sentence.sort_order)
 
+        lesson_keys: set[str] = set()
+        lesson_slugs: set[str] = set()
+        step_keys: set[str] = set()
+        for lesson in self.lessons:
+            if lesson.logical_key in lesson_keys:
+                raise ValueError(f"Duplicate lesson logical_key: {lesson.logical_key}")
+            if lesson.slug in lesson_slugs:
+                raise ValueError(f"Duplicate lesson slug: {lesson.slug}")
+            if lesson.category_slug not in cat_slugs:
+                raise ValueError(
+                    f"Lesson {lesson.logical_key} references unknown category "
+                    f"{lesson.category_slug}"
+                )
+            lesson_keys.add(lesson.logical_key)
+            lesson_slugs.add(lesson.slug)
+
+            seen_step_orders: set[int] = set()
+            lesson_scripts = set(lesson.scripts.keys())
+            for step in lesson.steps:
+                if step.logical_key in step_keys:
+                    raise ValueError(f"Duplicate lesson step logical_key: {step.logical_key}")
+                step_keys.add(step.logical_key)
+                if step.step_order in seen_step_orders:
+                    raise ValueError(
+                        f"Duplicate step_order {step.step_order} on lesson {lesson.logical_key}"
+                    )
+                seen_step_orders.add(step.step_order)
+
+                if step.step_type == LessonStepType.LETTER_INTRO:
+                    target_scripts = letter_scripts_by_key.get(step.target_key)
+                    if target_scripts is None:
+                        raise ValueError(
+                            f"Lesson step {step.logical_key} (letter_intro) references unknown "
+                            f"letter: {step.target_key}"
+                        )
+                elif step.step_type == LessonStepType.WORD_CARD:
+                    target_scripts = word_scripts_by_key.get(step.target_key)
+                    if target_scripts is None:
+                        raise ValueError(
+                            f"Lesson step {step.logical_key} (word_card) references unknown "
+                            f"word: {step.target_key}"
+                        )
+                else:
+                    target_scripts = sentence_scripts_by_key.get(step.target_key)
+                    if target_scripts is None:
+                        raise ValueError(
+                            f"Lesson step {step.logical_key} (sentence_practice) references "
+                            f"unknown sentence: {step.target_key}"
+                        )
+
+                missing_target_scripts = lesson_scripts - target_scripts
+                if missing_target_scripts:
+                    missing_names = sorted(s.value for s in missing_target_scripts)
+                    raise ValueError(
+                        f"Lesson step {step.logical_key} target {step.target_key} "
+                        f"missing lesson scripts: {missing_names}"
+                    )
+
         return self
 
 
 def load_and_validate_seed_dataset(data_dir: Path) -> SeedDataset:
-    """Load categories.json, alphabets.json, and vocabulary.json and validate them."""
+    """Load categories, alphabets, vocabulary, and optional lessons JSON and validate them."""
     categories_raw = json.loads((data_dir / "categories.json").read_text(encoding="utf-8"))
     alphabets_raw = json.loads((data_dir / "alphabets.json").read_text(encoding="utf-8"))
     vocabulary_raw = json.loads((data_dir / "vocabulary.json").read_text(encoding="utf-8"))
+    lessons_path = data_dir / "lessons.json"
+    lessons_raw = (
+        json.loads(lessons_path.read_text(encoding="utf-8")) if lessons_path.is_file() else []
+    )
 
     return SeedDataset.model_validate(
         {
             "categories": categories_raw,
             "alphabets": alphabets_raw,
             "vocabulary": vocabulary_raw,
+            "lessons": lessons_raw,
         }
     )

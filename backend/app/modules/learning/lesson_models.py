@@ -11,6 +11,7 @@ from sqlalchemy import (
     Integer,
     SmallInteger,
     String,
+    Text,
     UniqueConstraint,
     text,
 )
@@ -25,6 +26,7 @@ from app.modules.learning.models import (
     DifficultyLevel,
     ExampleSentence,
     LearningCategory,
+    ReviewStatus,
     VocabularyWord,
 )
 from app.modules.profiles.models import PunjabiScript
@@ -58,6 +60,14 @@ _DIFFICULTY_LEVEL_REUSED_ENUM = PG_ENUM(
 _PUNJABI_SCRIPT_REUSED_ENUM = PG_ENUM(
     PunjabiScript,
     name="punjabi_script",
+    schema="public",
+    values_callable=lambda enum_cls: [member.value for member in enum_cls],
+    create_type=False,
+)
+
+_REVIEW_STATUS_REUSED_ENUM = PG_ENUM(
+    ReviewStatus,
+    name="review_status",
     schema="public",
     values_callable=lambda enum_cls: [member.value for member in enum_cls],
     create_type=False,
@@ -131,8 +141,23 @@ class LessonScript(Base):
     __tablename__ = "lesson_scripts"
     __table_args__ = (
         CheckConstraint("char_length(btrim(title)) > 0", name="title_not_blank"),
+        CheckConstraint(
+            "is_published = false OR review_status = 'approved'",
+            name="published_requires_approved",
+        ),
+        CheckConstraint(
+            "review_status != 'approved' OR ("
+            "reviewed_by IS NOT NULL AND char_length(btrim(reviewed_by)) > 0 "
+            "AND reviewed_at IS NOT NULL)",
+            name="approved_requires_reviewer",
+        ),
         UniqueConstraint("lesson_id", "script", name="uq_lesson_scripts_lesson_id_script"),
         Index("ix_lesson_scripts_script", "script"),
+        Index(
+            "ix_lesson_scripts_script_published_approved",
+            "script",
+            postgresql_where=text("is_published = true AND review_status = 'approved'"),
+        ),
         {"schema": "public"},
     )
 
@@ -149,6 +174,17 @@ class LessonScript(Base):
     script: Mapped[PunjabiScript] = mapped_column(_PUNJABI_SCRIPT_REUSED_ENUM, nullable=False)
     title: Mapped[str] = mapped_column(String(150), nullable=False)
     summary: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    review_status: Mapped[ReviewStatus] = mapped_column(
+        _REVIEW_STATUS_REUSED_ENUM,
+        nullable=False,
+        server_default=text("'draft'"),
+    )
+    is_published: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=text("false")
+    )
+    review_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    reviewed_by: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=text("CURRENT_TIMESTAMP")
     )

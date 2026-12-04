@@ -6,6 +6,7 @@ from app.modules.learning.models import (
     ExampleSentenceScript,
     LearningCategory,
     LearningCategoryScript,
+    ReviewStatus,
     VocabularyWord,
     VocabularyWordScript,
 )
@@ -13,6 +14,10 @@ from app.modules.learning.models import (
 
 def test_difficulty_level_enum_values() -> None:
     assert [m.value for m in DifficultyLevel] == ["beginner", "intermediate", "advanced"]
+
+
+def test_review_status_enum_values() -> None:
+    assert [m.value for m in ReviewStatus] == ["draft", "in_review", "approved"]
 
 
 def test_learning_tables_schema_and_enum_reuse() -> None:
@@ -39,6 +44,21 @@ def test_learning_tables_schema_and_enum_reuse() -> None:
         script_col = model.__table__.c.script
         assert script_col.type.name == "punjabi_script"
         assert script_col.type.create_type is False
+
+        review_col = model.__table__.c.review_status
+        assert review_col.type.name == "review_status"
+        assert review_col.type.create_type is True
+        assert str(review_col.server_default.arg) == "'draft'"
+        assert str(model.__table__.c.is_published.server_default.arg) == "false"
+        assert model.__table__.c.review_notes.nullable is True
+
+        table_name = model.__table__.name
+        assert f"ck_{table_name}_published_requires_approved" in {
+            c.name for c in model.__table__.constraints if c.name
+        }
+        assert f"ix_{table_name}_script_published_approved" in {
+            idx.name for idx in model.__table__.indexes
+        }
 
 
 def test_learning_foreign_keys_unique_constraints_and_indexes() -> None:

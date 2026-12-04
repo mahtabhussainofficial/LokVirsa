@@ -1,6 +1,9 @@
 import argparse
 import asyncio
+import sys
 from pathlib import Path
+
+from pydantic import ValidationError
 
 from app.core.config import get_settings
 from app.db.session import DatabaseManager
@@ -51,6 +54,8 @@ async def _run_apply(data_dir: Path) -> None:
         f"alphabets={result.alphabets_inserted}, "
         f"words={result.words_inserted}, "
         f"sentences={result.sentences_inserted}, "
+        f"lessons={result.lessons_inserted}, "
+        f"lesson_steps={result.lesson_steps_inserted}, "
         f"needs_review_items={result.needs_review_items}"
     )
 
@@ -60,18 +65,29 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.dry_run:
-        dataset = load_and_validate_seed_dataset(args.data_dir)
+        try:
+            dataset = load_and_validate_seed_dataset(args.data_dir)
+        except ValidationError as exc:
+            print(f"Dry-run validation failed:\n{exc}", file=sys.stderr)
+            return 1
         review_count = count_items_needing_review(dataset)
+        lesson_steps_count = sum(len(lesson.steps) for lesson in dataset.lessons)
         print(
             "Dry-run validation passed: "
             f"categories={len(dataset.categories)}, "
             f"alphabets={len(dataset.alphabets)}, "
             f"words={len(dataset.vocabulary)}, "
+            f"lessons={len(dataset.lessons)}, "
+            f"lesson_steps={lesson_steps_count}, "
             f"needs_review_items={review_count}"
         )
         return 0
 
-    asyncio.run(_run_apply(args.data_dir))
+    try:
+        asyncio.run(_run_apply(args.data_dir))
+    except ValidationError as exc:
+        print(f"Seed validation failed:\n{exc}", file=sys.stderr)
+        return 1
     return 0
 
 

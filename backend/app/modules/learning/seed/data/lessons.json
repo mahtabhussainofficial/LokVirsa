@@ -1,0 +1,124 @@
+[
+  {
+    "logical_key": "lesson:gurmukhi-pappa-starter",
+    "slug": "gurmukhi-pappa-starter",
+    "category_slug": "punjabi-alphabet",
+    "difficulty_level": "beginner",
+    "sort_order": 1,
+    "estimated_minutes": 5,
+    "needs_review": true,
+    "review_notes": "Starter Gurmukhi lesson combining Pappa, Paani, and an everyday sentence.",
+    "scripts": {
+      "gurmukhi": {
+        "title": "ਪੱਪਾ ਅਤੇ ਪਾਣੀ",
+        "summary": "ਪੱਪਾ ਅੱਖਰ, ਪਾਣੀ ਸ਼ਬਦ ਅਤੇ ਇੱਕ ਸੌਖਾ ਵਾਕ ਸਿੱਖੋ।"
+      }
+    },
+    "steps": [
+      {
+        "logical_key": "lesson_step:gurmukhi-pappa-starter:1",
+        "step_order": 1,
+        "step_type": "letter_intro",
+        "target_key": "letter:gurmukhi:pappa"
+      },
+      {
+        "logical_key": "lesson_step:gurmukhi-pappa-starter:2",
+        "step_order": 2,
+        "step_type": "word_card",
+        "target_key": "word:water"
+      },
+      {
+        "logical_key": "lesson_step:gurmukhi-pappa-starter:3",
+        "step_order": 3,
+        "step_type": "sentence_practice",
+        "target_key": "sentence:water:1"
+      }
+    ]
+  },
+  {
+    "logical_key": "lesson:shahmukhi-seen-starter",
+    "slug": "shahmukhi-seen-starter",
+    "category_slug": "punjabi-alphabet",
+    "difficulty_level": "beginner",
+    "sort_order": 2,
+    "estimated_minutes": 5,
+    "needs_review": true,
+    "review_notes": "Starter Shahmukhi lesson combining Seen, Sooraj, and a beginner sentence.",
+    "scripts": {
+      "shahmukhi": {
+        "title": "سین تے سورج",
+        "summary": "سین اکھر، سورج لفظ تے اک سوکھا جملہ سکھو۔"
+      }
+    },
+    "steps": [
+      {
+        "logical_key": "lesson_step:shahmukhi-seen-starter:1",
+        "step_order": 1,
+        "step_type": "letter_intro",
+        "target_key": "letter:shahmukhi:seen"
+      },
+      {
+        "logical_key": "lesson_step:shahmukhi-seen-starter:2",
+        "step_order": 2,
+        "step_type": "word_card",
+        "target_key": "word:sun"
+      },
+      {
+        "logical_key": "lesson_step:shahmukhi-seen-starter:3",
+        "step_order": 3,
+        "step_type": "sentence_practice",
+        "target_key": "sentence:sun:1"
+      }
+    ]
+  },
+  {
+    "logical_key": "lesson:everyday-water-and-book",
+    "slug": "everyday-water-and-book",
+    "category_slug": "basic-vocabulary",
+    "difficulty_level": "beginner",
+    "sort_order": 1,
+    "estimated_minutes": 6,
+    "needs_review": true,
+    "review_notes": "Multi-script vocabulary and sentence lesson in Shahmukhi, Gurmukhi, and Roman.",
+    "scripts": {
+      "shahmukhi": {
+        "title": "پانی تے کتاب",
+        "summary": "روزمرہ دے دو سوکھے لفظ تے اوہناں دے جملے۔"
+      },
+      "gurmukhi": {
+        "title": "ਪਾਣੀ ਅਤੇ ਕਿਤਾਬ",
+        "summary": "ਰੋਜ਼ਾਨਾ ਦੇ ਦੋ ਸੌਖੇ ਸ਼ਬਦ ਅਤੇ ਉਨ੍ਹਾਂ ਦੇ ਵਾਕ।"
+      },
+      "roman": {
+        "title": "Paani and Kitaab",
+        "summary": "Two everyday Punjabi words and simple sentences."
+      }
+    },
+    "steps": [
+      {
+        "logical_key": "lesson_step:everyday-water-and-book:1",
+        "step_order": 1,
+        "step_type": "word_card",
+        "target_key": "word:water"
+      },
+      {
+        "logical_key": "lesson_step:everyday-water-and-book:2",
+        "step_order": 2,
+        "step_type": "sentence_practice",
+        "target_key": "sentence:water:1"
+      },
+      {
+        "logical_key": "lesson_step:everyday-water-and-book:3",
+        "step_order": 3,
+        "step_type": "word_card",
+        "target_key": "word:book"
+      },
+      {
+        "logical_key": "lesson_step:everyday-water-and-book:4",
+        "step_order": 4,
+        "step_type": "sentence_practice",
+        "target_key": "sentence:book:1"
+      }
+    ]
+  }
+]

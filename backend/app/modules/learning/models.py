@@ -10,6 +10,7 @@ from sqlalchemy import (
     Index,
     Integer,
     String,
+    Text,
     UniqueConstraint,
     text,
 )
@@ -30,9 +31,25 @@ class DifficultyLevel(StrEnum):
     ADVANCED = "advanced"
 
 
+class ReviewStatus(StrEnum):
+    """Editorial linguistic review state for script translations."""
+
+    DRAFT = "draft"
+    IN_REVIEW = "in_review"
+    APPROVED = "approved"
+
+
 _DIFFICULTY_LEVEL_ENUM = PG_ENUM(
     DifficultyLevel,
     name="difficulty_level",
+    schema="public",
+    values_callable=lambda enum_cls: [member.value for member in enum_cls],
+    create_type=True,
+)
+
+_REVIEW_STATUS_ENUM = PG_ENUM(
+    ReviewStatus,
+    name="review_status",
     schema="public",
     values_callable=lambda enum_cls: [member.value for member in enum_cls],
     create_type=True,
@@ -99,12 +116,27 @@ class LearningCategoryScript(Base):
     __tablename__ = "learning_category_scripts"
     __table_args__ = (
         CheckConstraint("char_length(btrim(title)) > 0", name="title_not_blank"),
+        CheckConstraint(
+            "is_published = false OR review_status = 'approved'",
+            name="published_requires_approved",
+        ),
+        CheckConstraint(
+            "review_status != 'approved' OR ("
+            "reviewed_by IS NOT NULL AND char_length(btrim(reviewed_by)) > 0 "
+            "AND reviewed_at IS NOT NULL)",
+            name="approved_requires_reviewer",
+        ),
         UniqueConstraint(
             "category_id",
             "script",
             name="uq_learning_category_scripts_category_id_script",
         ),
         Index("ix_learning_category_scripts_script", "script"),
+        Index(
+            "ix_learning_category_scripts_script_published_approved",
+            "script",
+            postgresql_where=text("is_published = true AND review_status = 'approved'"),
+        ),
         {"schema": "public"},
     )
 
@@ -121,6 +153,17 @@ class LearningCategoryScript(Base):
     script: Mapped[PunjabiScript] = mapped_column(_PUNJABI_SCRIPT_REUSED_ENUM, nullable=False)
     title: Mapped[str] = mapped_column(String(120), nullable=False)
     description: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    review_status: Mapped[ReviewStatus] = mapped_column(
+        _REVIEW_STATUS_ENUM,
+        nullable=False,
+        server_default=text("'draft'"),
+    )
+    is_published: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=text("false")
+    )
+    review_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    reviewed_by: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=text("CURRENT_TIMESTAMP")
     )
@@ -194,12 +237,27 @@ class AlphabetLetterScript(Base):
         CheckConstraint("char_length(btrim(character)) > 0", name="character_not_blank"),
         CheckConstraint("char_length(btrim(letter_name)) > 0", name="letter_name_not_blank"),
         CheckConstraint("letter_order >= 0", name="letter_order_non_negative"),
+        CheckConstraint(
+            "is_published = false OR review_status = 'approved'",
+            name="published_requires_approved",
+        ),
+        CheckConstraint(
+            "review_status != 'approved' OR ("
+            "reviewed_by IS NOT NULL AND char_length(btrim(reviewed_by)) > 0 "
+            "AND reviewed_at IS NOT NULL)",
+            name="approved_requires_reviewer",
+        ),
         UniqueConstraint(
             "letter_id",
             "script",
             name="uq_alphabet_letter_scripts_letter_id_script",
         ),
         Index("ix_alphabet_letter_scripts_script_letter_order", "script", "letter_order"),
+        Index(
+            "ix_alphabet_letter_scripts_script_published_approved",
+            "script",
+            postgresql_where=text("is_published = true AND review_status = 'approved'"),
+        ),
         {"schema": "public"},
     )
 
@@ -218,6 +276,17 @@ class AlphabetLetterScript(Base):
     letter_name: Mapped[str] = mapped_column(String(64), nullable=False)
     letter_order: Mapped[int] = mapped_column(Integer, nullable=False)
     pronunciation_note: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    review_status: Mapped[ReviewStatus] = mapped_column(
+        _REVIEW_STATUS_ENUM,
+        nullable=False,
+        server_default=text("'draft'"),
+    )
+    is_published: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=text("false")
+    )
+    review_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    reviewed_by: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=text("CURRENT_TIMESTAMP")
     )
@@ -299,9 +368,24 @@ class VocabularyWordScript(Base):
     __tablename__ = "vocabulary_word_scripts"
     __table_args__ = (
         CheckConstraint("char_length(btrim(word_text)) > 0", name="word_text_not_blank"),
+        CheckConstraint(
+            "is_published = false OR review_status = 'approved'",
+            name="published_requires_approved",
+        ),
+        CheckConstraint(
+            "review_status != 'approved' OR ("
+            "reviewed_by IS NOT NULL AND char_length(btrim(reviewed_by)) > 0 "
+            "AND reviewed_at IS NOT NULL)",
+            name="approved_requires_reviewer",
+        ),
         UniqueConstraint("word_id", "script", name="uq_vocabulary_word_scripts_word_id_script"),
         Index("ix_vocabulary_word_scripts_script", "script"),
         Index("ix_vocabulary_word_scripts_starting_letter_id", "starting_letter_id"),
+        Index(
+            "ix_vocabulary_word_scripts_script_published_approved",
+            "script",
+            postgresql_where=text("is_published = true AND review_status = 'approved'"),
+        ),
         {"schema": "public"},
     )
 
@@ -323,6 +407,17 @@ class VocabularyWordScript(Base):
         nullable=True,
     )
     pronunciation_note: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    review_status: Mapped[ReviewStatus] = mapped_column(
+        _REVIEW_STATUS_ENUM,
+        nullable=False,
+        server_default=text("'draft'"),
+    )
+    is_published: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=text("false")
+    )
+    review_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    reviewed_by: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=text("CURRENT_TIMESTAMP")
     )
@@ -403,12 +498,27 @@ class ExampleSentenceScript(Base):
             "char_length(btrim(sentence_text)) > 0",
             name="sentence_text_not_blank",
         ),
+        CheckConstraint(
+            "is_published = false OR review_status = 'approved'",
+            name="published_requires_approved",
+        ),
+        CheckConstraint(
+            "review_status != 'approved' OR ("
+            "reviewed_by IS NOT NULL AND char_length(btrim(reviewed_by)) > 0 "
+            "AND reviewed_at IS NOT NULL)",
+            name="approved_requires_reviewer",
+        ),
         UniqueConstraint(
             "sentence_id",
             "script",
             name="uq_example_sentence_scripts_sentence_id_script",
         ),
         Index("ix_example_sentence_scripts_script", "script"),
+        Index(
+            "ix_example_sentence_scripts_script_published_approved",
+            "script",
+            postgresql_where=text("is_published = true AND review_status = 'approved'"),
+        ),
         {"schema": "public"},
     )
 
@@ -425,6 +535,17 @@ class ExampleSentenceScript(Base):
     script: Mapped[PunjabiScript] = mapped_column(_PUNJABI_SCRIPT_REUSED_ENUM, nullable=False)
     sentence_text: Mapped[str] = mapped_column(String(500), nullable=False)
     pronunciation_note: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    review_status: Mapped[ReviewStatus] = mapped_column(
+        _REVIEW_STATUS_ENUM,
+        nullable=False,
+        server_default=text("'draft'"),
+    )
+    is_published: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=text("false")
+    )
+    review_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    reviewed_by: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=text("CURRENT_TIMESTAMP")
     )
@@ -436,3 +557,34 @@ class ExampleSentenceScript(Base):
     )
 
     sentence: Mapped[ExampleSentence] = relationship(back_populates="scripts")
+
+
+class EditorialAuditLog(Base):
+    """Append-only durable audit trail for editorial review and publishing actions."""
+
+    __tablename__ = "editorial_audit_logs"
+    __table_args__ = (
+        CheckConstraint("char_length(btrim(actor)) > 0", name="actor_not_blank"),
+        Index("ix_editorial_audit_logs_entity", "entity_type", "entity_id", "created_at"),
+        {"schema": "public"},
+    )
+
+    id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True),
+        primary_key=True,
+        server_default=text("gen_random_uuid()"),
+    )
+    entity_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    entity_id: Mapped[UUID] = mapped_column(PG_UUID(as_uuid=True), nullable=False)
+    script: Mapped[PunjabiScript | None] = mapped_column(
+        _PUNJABI_SCRIPT_REUSED_ENUM, nullable=True
+    )
+    action: Mapped[str] = mapped_column(String(32), nullable=False)
+    field_name: Mapped[str] = mapped_column(String(32), nullable=False)
+    old_value: Mapped[str] = mapped_column(String(64), nullable=False)
+    new_value: Mapped[str] = mapped_column(String(64), nullable=False)
+    actor: Mapped[str] = mapped_column(String(120), nullable=False)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=text("CURRENT_TIMESTAMP")
+    )

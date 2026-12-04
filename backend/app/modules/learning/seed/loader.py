@@ -5,6 +5,12 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.learning.lesson_models import (
+    Lesson,
+    LessonScript,
+    LessonStep,
+    LessonStepType,
+)
 from app.modules.learning.models import (
     AlphabetLetter,
     AlphabetLetterScript,
@@ -12,6 +18,7 @@ from app.modules.learning.models import (
     ExampleSentenceScript,
     LearningCategory,
     LearningCategoryScript,
+    ReviewStatus,
     VocabularyWord,
     VocabularyWordScript,
 )
@@ -38,6 +45,9 @@ class SeedResult:
     sentences_inserted: int
     sentence_scripts_inserted: int
     needs_review_items: int
+    lessons_inserted: int = 0
+    lesson_scripts_inserted: int = 0
+    lesson_steps_inserted: int = 0
 
 
 def count_items_needing_review(dataset: SeedDataset) -> int:
@@ -50,6 +60,7 @@ def count_items_needing_review(dataset: SeedDataset) -> int:
         + sum(1 for a in dataset.alphabets if a.needs_review)
         + sum(1 for w in dataset.vocabulary if w.needs_review)
         + sentence_reviews
+        + sum(1 for lesson in dataset.lessons if lesson.needs_review)
     )
 
 
@@ -73,6 +84,9 @@ async def seed_learning_dataset(
     word_scripts_inserted = 0
     sentences_inserted = 0
     sentence_scripts_inserted = 0
+    lessons_inserted = 0
+    lesson_scripts_inserted = 0
+    lesson_steps_inserted = 0
 
     for cat in dataset.categories:
         cat_id = deterministic_seed_uuid(cat.logical_key)
@@ -151,8 +165,11 @@ async def seed_learning_dataset(
             )
             alphabet_scripts_inserted += int(s_res.rowcount or 0)
 
+    word_id_by_key: dict[str, UUID] = {}
+    sentence_id_by_key: dict[str, UUID] = {}
     for word in dataset.vocabulary:
         word_id = deterministic_seed_uuid(word.logical_key)
+        word_id_by_key[word.logical_key] = word_id
         res = await session.execute(
             pg_insert(VocabularyWord)
             .values(
@@ -191,6 +208,7 @@ async def seed_learning_dataset(
 
         for sentence in word.sentences:
             sentence_id = deterministic_seed_uuid(sentence.logical_key)
+            sentence_id_by_key[sentence.logical_key] = sentence_id
             sent_res = await session.execute(
                 pg_insert(ExampleSentence)
                 .values(
@@ -220,6 +238,84 @@ async def seed_learning_dataset(
                 )
                 sentence_scripts_inserted += int(ss_res.rowcount or 0)
 
+    if dataset.lessons:
+        for lesson in dataset.lessons:
+            lesson_id = deterministic_seed_uuid(lesson.logical_key)
+            l_res = await session.execute(
+                pg_insert(Lesson)
+                .values(
+                    id=lesson_id,
+                    category_id=category_id_by_slug[lesson.category_slug],
+                    slug=lesson.slug,
+                    difficulty_level=lesson.difficulty_level,
+                    sort_order=lesson.sort_order,
+                    estimated_minutes=lesson.estimated_minutes,
+                    is_published=False,
+                )
+                .on_conflict_do_nothing()
+            )
+            lessons_inserted += int(l_res.rowcount or 0)
+
+        lesson_slugs = [lesson.slug for lesson in dataset.lessons]
+        lesson_slug_rows = (
+            await session.execute(
+                select(Lesson.slug, Lesson.id).where(Lesson.slug.in_(lesson_slugs))
+            )
+        ).all()
+        lesson_id_by_slug: dict[str, UUID] = {row[0]: row[1] for row in lesson_slug_rows}
+
+        for lesson in dataset.lessons:
+            resolved_lesson_id = lesson_id_by_slug[lesson.slug]
+            for script, lesson_script in lesson.scripts.items():
+                ls_id = deterministic_seed_uuid(f"{lesson.logical_key}:script:{script.value}")
+                ls_res = await session.execute(
+                    pg_insert(LessonScript)
+                    .values(
+                        id=ls_id,
+                        lesson_id=resolved_lesson_id,
+                        script=script,
+                        title=lesson_script.title,
+                        summary=lesson_script.summary,
+                        review_status=ReviewStatus.DRAFT,
+                        is_published=False,
+                        review_notes=lesson.review_notes,
+                    )
+                    .on_conflict_do_nothing()
+                )
+                lesson_scripts_inserted += int(ls_res.rowcount or 0)
+
+            for step in lesson.steps:
+                step_id = deterministic_seed_uuid(step.logical_key)
+                letter_id = (
+                    letter_id_by_key[step.target_key]
+                    if step.step_type == LessonStepType.LETTER_INTRO
+                    else None
+                )
+                word_id = (
+                    word_id_by_key[step.target_key]
+                    if step.step_type == LessonStepType.WORD_CARD
+                    else None
+                )
+                sentence_id = (
+                    sentence_id_by_key[step.target_key]
+                    if step.step_type == LessonStepType.SENTENCE_PRACTICE
+                    else None
+                )
+                step_res = await session.execute(
+                    pg_insert(LessonStep)
+                    .values(
+                        id=step_id,
+                        lesson_id=resolved_lesson_id,
+                        step_order=step.step_order,
+                        step_type=step.step_type,
+                        letter_id=letter_id,
+                        word_id=word_id,
+                        sentence_id=sentence_id,
+                    )
+                    .on_conflict_do_nothing()
+                )
+                lesson_steps_inserted += int(step_res.rowcount or 0)
+
     return SeedResult(
         categories_inserted=categories_inserted,
         category_scripts_inserted=category_scripts_inserted,
@@ -230,4 +326,7 @@ async def seed_learning_dataset(
         sentences_inserted=sentences_inserted,
         sentence_scripts_inserted=sentence_scripts_inserted,
         needs_review_items=count_items_needing_review(dataset),
+        lessons_inserted=lessons_inserted,
+        lesson_scripts_inserted=lesson_scripts_inserted,
+        lesson_steps_inserted=lesson_steps_inserted,
     )

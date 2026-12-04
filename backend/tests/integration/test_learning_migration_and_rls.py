@@ -33,7 +33,7 @@ def test_learning_migration_offline_sql_upgrade_and_downgrade(
     try:
         cfg = _get_alembic_config()
         script = ScriptDirectory.from_config(cfg)
-        assert script.get_heads() == ["20261204_0003"]
+        assert script.get_heads() == ["20261205_0005"]
 
         upgrade_buf = io.StringIO()
         with redirect_stdout(upgrade_buf):
@@ -114,9 +114,11 @@ async def test_live_postgres_learning_rls_published_visibility_and_read_only() -
                 await conn.execute(
                     text(
                         "INSERT INTO public.learning_category_scripts "
-                        "(category_id, script, title) VALUES "
-                        "(:pub_id, 'shahmukhi', 'Published'), "
-                        "(:draft_id, 'shahmukhi', 'Draft')"
+                        "(category_id, script, title, review_status, is_published, "
+                        "reviewed_by, reviewed_at) VALUES "
+                        "(:pub_id, 'shahmukhi', 'Published', 'approved', true, "
+                        "'test-reviewer', CURRENT_TIMESTAMP), "
+                        "(:draft_id, 'shahmukhi', 'Draft', 'draft', false, NULL, NULL)"
                     ),
                     {"pub_id": pub_cat_id, "draft_id": draft_cat_id},
                 )

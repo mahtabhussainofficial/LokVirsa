@@ -76,7 +76,11 @@ This document defines the phased, iterative development plan for **LokVirsa**. I
 - **Phase 6D (Structured Lessons Foundation):**
   - **Completed Part 6D-A:** Added `Lesson`, `LessonScript`, `LessonStep`, `LessonStepType`, and Alembic migration `20261204_0003` with `SELECT`-only RLS enforcing published lessons and published step targets.
   - **Completed Part 6D-B:** Exposed read-only public endpoints `GET /api/v1/learning/lessons` and `GET /api/v1/learning/lessons/{lesson_id}` using `get_public_db_session` (`SET LOCAL ROLE anon`), batched step loading (no N+1 queries), and published-target filtering.
-  - **Next:** Learner progress tracking, stories/media playback, and interactive games.
+- **Phase 6E (Lesson Content, Script Review & Publishing Workflow):**
+  - **Completed 6E-1 & 6E-2:** Added `review_status`, `is_published`, `review_notes`, content-edit invalidation triggers, and updated script-level RLS (`20261205_0004`), and aligned public repository queries.
+  - **Completed 6E-3:** Added `lessons.json` draft dataset and extended `seed/validator.py`, `seed/loader.py`, and `seed/cli.py` with lesson/step validation, `ON CONFLICT DO NOTHING` draft-only loading, and dry-run lesson counts.
+  - **Completed 6E-4:** Added internal editorial review and publishing service/CLI (`app/modules/learning/publishing/`) requiring `PUBLISH_DATABASE_URL` (never falling back to `DATABASE_URL`), explicit review transitions, fail-closed dependency & same-script lesson checks, safe unpublish/`--cascade-dependents`/`--force`, and [EDITORIAL_PUBLISHING_SECURITY.md](./EDITORIAL_PUBLISHING_SECURITY.md).
+  - **Next (6E-5):** Live PostgreSQL verification for script-level RLS, edit invalidation triggers, cascade rollback, and seed preservation.
 
 ---
 

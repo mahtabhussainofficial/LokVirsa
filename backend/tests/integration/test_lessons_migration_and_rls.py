@@ -33,7 +33,7 @@ def test_lessons_migration_offline_sql_upgrade_and_downgrade(
     try:
         cfg = _get_alembic_config()
         script = ScriptDirectory.from_config(cfg)
-        assert script.get_heads() == ["20261204_0003"]
+        assert script.get_heads() == ["20261205_0005"]
 
         upgrade_buf = io.StringIO()
         with redirect_stdout(upgrade_buf):
@@ -158,8 +158,12 @@ async def test_live_postgres_lessons_rls_and_step_target_visibility() -> None:
                 )
                 await conn.execute(
                     text(
-                        "INSERT INTO public.lesson_scripts (lesson_id, script, title) VALUES "
-                        "(:lp, 'roman', 'Published Lesson'), (:ld, 'roman', 'Draft Lesson')"
+                        "INSERT INTO public.lesson_scripts "
+                        "(lesson_id, script, title, review_status, is_published, "
+                        "reviewed_by, reviewed_at) VALUES "
+                        "(:lp, 'roman', 'Published Lesson', 'approved', true, "
+                        "'test-reviewer', CURRENT_TIMESTAMP), "
+                        "(:ld, 'roman', 'Draft Lesson', 'draft', false, NULL, NULL)"
                     ),
                     {"lp": lesson_pub_id, "ld": lesson_draft_id},
                 )

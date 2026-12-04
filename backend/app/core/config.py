@@ -18,6 +18,7 @@ class Settings(BaseSettings):
 
     # Database (PostgreSQL + asyncpg)
     database_url: SecretStr | None = None
+    publish_database_url: SecretStr | None = None
     db_pool_size: int = Field(default=5, ge=1, le=100)
     db_max_overflow: int = Field(default=10, ge=0, le=100)
     db_pool_timeout: int = Field(default=30, ge=1, le=300)
@@ -68,10 +69,10 @@ class Settings(BaseSettings):
                 raise ValueError(f"Invalid CORS origin scheme: {origin}")
         return value
 
-    @field_validator("database_url")
+    @field_validator("database_url", "publish_database_url")
     @classmethod
     def validate_database_url(cls, value: SecretStr | None) -> SecretStr | None:
-        """Require postgresql+asyncpg scheme when DATABASE_URL is configured."""
+        """Require postgresql+asyncpg scheme when a database URL is configured."""
         if value is None:
             return None
         raw_url = value.get_secret_value().strip()

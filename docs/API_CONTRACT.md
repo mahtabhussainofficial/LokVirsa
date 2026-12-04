@@ -133,7 +133,7 @@ The following examples illustrate naming and structural conventions only and do 
   - **Path / Query Parameters:** `lesson_id` (`UUID`), `script` (`shahmukhi` | `gurmukhi` | `roman`, default `shahmukhi`)
   - **Behavior:** Returns `ApiResponse[LessonDetailResponse]` containing lesson metadata, localized `content` (or `null`), and `steps` ordered by `(step_order, id)`. Each step includes `letter` (`letter_intro`), `word` (`word_card`), or `sentence` (`sentence_practice`) with localized `content` (or `null` if unavailable). Steps referencing unpublished targets are excluded, and draft or non-existent lessons return `404` (`LESSON_NOT_FOUND`).
 
-- **Security & RLS Assumptions:** Both endpoints use `get_public_db_session` (`SET LOCAL ROLE anon` inside a transaction), enforce PostgreSQL `SELECT`-only RLS policies on `lessons`, `lesson_scripts`, and `lesson_steps`, and expose no public `POST`, `PUT`, `PATCH`, or `DELETE` routes.
+- **Security & RLS Assumptions:** Both endpoints use `get_public_db_session` (`SET LOCAL ROLE anon` inside a transaction), enforce PostgreSQL `SELECT`-only RLS policies on `lessons`, `lesson_scripts`, and `lesson_steps` (requiring `is_published = true` and `review_status = 'approved'` on script rows), never expose `review_status` or `review_notes`, and expose no public `POST`, `PUT`, `PATCH`, or `DELETE` routes. Editorial review and publishing are internal CLI-only operations (`PUBLISH_DATABASE_URL`).
 
 ---
 

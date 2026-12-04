@@ -1,6 +1,7 @@
+from typing import Any
 from uuid import UUID
 
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import ColumnElement, and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.learning.lesson_models import Lesson, LessonScript, LessonStep, LessonStepType
@@ -12,10 +13,26 @@ from app.modules.learning.models import (
     ExampleSentenceScript,
     LearningCategory,
     LearningCategoryScript,
+    ReviewStatus,
     VocabularyWord,
     VocabularyWordScript,
 )
 from app.modules.profiles.models import PunjabiScript
+
+
+def _published_script_cond(
+    script_model: Any,
+    fk_col: Any,
+    parent_id: Any,
+    script: PunjabiScript,
+) -> ColumnElement[bool]:
+    """Return join condition matching an approved, published script translation."""
+    return and_(
+        fk_col == parent_id,
+        script_model.script == script,
+        script_model.is_published.is_(True),
+        script_model.review_status == ReviewStatus.APPROVED,
+    )
 
 
 async def list_published_categories(
@@ -38,9 +55,11 @@ async def list_published_categories(
         select(LearningCategory, LearningCategoryScript)
         .outerjoin(
             LearningCategoryScript,
-            and_(
-                LearningCategoryScript.category_id == LearningCategory.id,
-                LearningCategoryScript.script == script,
+            _published_script_cond(
+                LearningCategoryScript,
+                LearningCategoryScript.category_id,
+                LearningCategory.id,
+                script,
             ),
         )
         .where(*filters)
@@ -75,9 +94,11 @@ async def list_published_alphabets(
         select(AlphabetLetter, AlphabetLetterScript)
         .outerjoin(
             AlphabetLetterScript,
-            and_(
-                AlphabetLetterScript.letter_id == AlphabetLetter.id,
-                AlphabetLetterScript.script == script,
+            _published_script_cond(
+                AlphabetLetterScript,
+                AlphabetLetterScript.letter_id,
+                AlphabetLetter.id,
+                script,
             ),
         )
         .where(*filters)
@@ -110,9 +131,11 @@ async def list_published_words(
     if difficulty_level is not None:
         filters.append(VocabularyWord.difficulty_level == difficulty_level)
 
-    script_join_cond = and_(
-        VocabularyWordScript.word_id == VocabularyWord.id,
-        VocabularyWordScript.script == script,
+    script_join_cond = _published_script_cond(
+        VocabularyWordScript,
+        VocabularyWordScript.word_id,
+        VocabularyWord.id,
+        script,
     )
 
     if starting_letter_id is not None:
@@ -160,9 +183,11 @@ async def get_published_word_detail(
         select(VocabularyWord, VocabularyWordScript)
         .outerjoin(
             VocabularyWordScript,
-            and_(
-                VocabularyWordScript.word_id == VocabularyWord.id,
-                VocabularyWordScript.script == script,
+            _published_script_cond(
+                VocabularyWordScript,
+                VocabularyWordScript.word_id,
+                VocabularyWord.id,
+                script,
             ),
         )
         .where(VocabularyWord.id == word_id, VocabularyWord.is_published.is_(True))
@@ -175,9 +200,11 @@ async def get_published_word_detail(
         select(ExampleSentence, ExampleSentenceScript)
         .outerjoin(
             ExampleSentenceScript,
-            and_(
-                ExampleSentenceScript.sentence_id == ExampleSentence.id,
-                ExampleSentenceScript.script == script,
+            _published_script_cond(
+                ExampleSentenceScript,
+                ExampleSentenceScript.sentence_id,
+                ExampleSentence.id,
+                script,
             ),
         )
         .where(ExampleSentence.word_id == word_id, ExampleSentence.is_published.is_(True))
@@ -221,9 +248,11 @@ async def list_published_lessons(
         select(Lesson, LessonScript)
         .outerjoin(
             LessonScript,
-            and_(
-                LessonScript.lesson_id == Lesson.id,
-                LessonScript.script == script,
+            _published_script_cond(
+                LessonScript,
+                LessonScript.lesson_id,
+                Lesson.id,
+                script,
             ),
         )
         .where(*filters)
@@ -246,9 +275,11 @@ async def get_published_lesson_detail(
         select(Lesson, LessonScript)
         .outerjoin(
             LessonScript,
-            and_(
-                LessonScript.lesson_id == Lesson.id,
-                LessonScript.script == script,
+            _published_script_cond(
+                LessonScript,
+                LessonScript.lesson_id,
+                Lesson.id,
+                script,
             ),
         )
         .where(Lesson.id == lesson_id, Lesson.is_published.is_(True))
@@ -276,9 +307,11 @@ async def get_published_lesson_detail(
         )
         .outerjoin(
             AlphabetLetterScript,
-            and_(
-                AlphabetLetterScript.letter_id == AlphabetLetter.id,
-                AlphabetLetterScript.script == script,
+            _published_script_cond(
+                AlphabetLetterScript,
+                AlphabetLetterScript.letter_id,
+                AlphabetLetter.id,
+                script,
             ),
         )
         .outerjoin(
@@ -290,9 +323,11 @@ async def get_published_lesson_detail(
         )
         .outerjoin(
             VocabularyWordScript,
-            and_(
-                VocabularyWordScript.word_id == VocabularyWord.id,
-                VocabularyWordScript.script == script,
+            _published_script_cond(
+                VocabularyWordScript,
+                VocabularyWordScript.word_id,
+                VocabularyWord.id,
+                script,
             ),
         )
         .outerjoin(
@@ -304,9 +339,11 @@ async def get_published_lesson_detail(
         )
         .outerjoin(
             ExampleSentenceScript,
-            and_(
-                ExampleSentenceScript.sentence_id == ExampleSentence.id,
-                ExampleSentenceScript.script == script,
+            _published_script_cond(
+                ExampleSentenceScript,
+                ExampleSentenceScript.sentence_id,
+                ExampleSentence.id,
+                script,
             ),
         )
         .where(

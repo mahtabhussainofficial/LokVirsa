@@ -87,10 +87,21 @@ async def test_lesson_repository_queries_enforce_published_and_no_n_plus_one() -
     lesson_sql = str(session.execute.await_args_list[0].args[0])
     steps_sql = str(session.execute.await_args_list[1].args[0])
     assert "lessons.is_published IS true" in lesson_sql
+    assert "lesson_scripts.is_published IS true" in lesson_sql
+    assert "lesson_scripts.review_status =" in lesson_sql
     assert "alphabet_letters.is_published IS true" in steps_sql
+    assert "alphabet_letter_scripts.is_published IS true" in steps_sql
+    assert "alphabet_letter_scripts.review_status =" in steps_sql
     assert "vocabulary_words.is_published IS true" in steps_sql
+    assert "vocabulary_word_scripts.is_published IS true" in steps_sql
+    assert "vocabulary_word_scripts.review_status =" in steps_sql
     assert "example_sentences.is_published IS true" in steps_sql
+    assert "example_sentence_scripts.is_published IS true" in steps_sql
+    assert "example_sentence_scripts.review_status =" in steps_sql
     assert "ORDER BY public.lesson_steps.step_order ASC, public.lesson_steps.id ASC" in steps_sql
+
+    assert "lesson_scripts.is_published IS true" in list_sql
+    assert "lesson_scripts.review_status =" in list_sql
 
 
 @pytest.mark.anyio

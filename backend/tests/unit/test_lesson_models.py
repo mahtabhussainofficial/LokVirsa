@@ -23,6 +23,11 @@ def test_lesson_tables_schema_constraints_and_enum_reuse() -> None:
     assert Lesson.__table__.c.difficulty_level.type.create_type is False
     assert LessonScript.__table__.c.script.type.name == "punjabi_script"
     assert LessonScript.__table__.c.script.type.create_type is False
+    assert LessonScript.__table__.c.review_status.type.name == "review_status"
+    assert LessonScript.__table__.c.review_status.type.create_type is False
+    assert str(LessonScript.__table__.c.review_status.server_default.arg) == "'draft'"
+    assert str(LessonScript.__table__.c.is_published.server_default.arg) == "false"
+    assert LessonScript.__table__.c.review_notes.nullable is True
 
     # New enum has create_type=True.
     assert LessonStep.__table__.c.step_type.type.name == "lesson_step_type"
@@ -45,6 +50,12 @@ def test_lesson_tables_schema_constraints_and_enum_reuse() -> None:
     assert script_fk.ondelete == "CASCADE"
     assert "uq_lesson_scripts_lesson_id_script" in {
         c.name for c in script_table.constraints if c.name
+    }
+    assert "ck_lesson_scripts_published_requires_approved" in {
+        c.name for c in script_table.constraints if c.name
+    }
+    assert "ix_lesson_scripts_script_published_approved" in {
+        idx.name for idx in script_table.indexes
     }
 
     # LessonStep constraints & FKs.
