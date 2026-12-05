@@ -110,6 +110,14 @@ ruff format --check .
 
 ---
 
+## Continuous Integration
+
+GitHub Actions runs CI for pull requests targeting `main` and pushes to `main`. The backend job runs Ruff and the complete pytest suite; live PostgreSQL tests are reported as skipped when isolated database credentials are unavailable. The frontend job runs `npm ci`, TypeScript checks, lint, and a production build from `frontend/`.
+
+All CI checks must pass before a pull request is merged. CI does not use production or Supabase credentials and does not merge pull requests automatically.
+
+---
+
 ## Engineering & Scalability Priorities
 
 - **Security First:** Server-side input validation, strict separation of secrets via environment variables, and (starting in Phase 4) JWT verification and Supabase Row Level Security (RLS).
