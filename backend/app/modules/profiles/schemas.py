@@ -1,4 +1,5 @@
 from datetime import datetime
+from urllib.parse import urlsplit
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -44,7 +45,13 @@ class ProfileUpdateRequest(BaseModel):
         if value is None:
             return None
         cleaned = value.strip()
-        if not cleaned or not cleaned.startswith(("https://", "http://")):
+        parsed = urlsplit(cleaned)
+        if (
+            not cleaned
+            or parsed.scheme not in {"http", "https"}
+            or not parsed.netloc
+            or not parsed.hostname
+        ):
             raise ValueError("avatar_url must be a valid http or https URL.")
         return cleaned
 

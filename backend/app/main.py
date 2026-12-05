@@ -13,6 +13,7 @@ from app.api.v1.router import api_router
 from app.core.config import get_settings
 from app.core.exceptions import build_internal_error_response, register_exception_handlers
 from app.core.logging import configure_logging
+from app.core.rate_limit import InMemoryRateLimiter, RateLimitMiddleware
 from app.core.security import JWKSClient
 from app.db.session import DatabaseManager
 
@@ -47,6 +48,37 @@ class RequestIDMiddleware:
             if message["type"] == "http.response.start":
                 response_headers = MutableHeaders(scope=message)
                 response_headers["X-Request-ID"] = request_id
+            await send(message)
+
+        await self.app(scope, receive, send_wrapper)
+
+
+class SecurityHeadersMiddleware:
+    """Pure ASGI middleware attaching baseline HTTP security headers to every response."""
+
+    def __init__(self, app: ASGIApp, *, enable_hsts: bool) -> None:
+        self.app = app
+        self.enable_hsts = enable_hsts
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        async def send_wrapper(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                response_headers = MutableHeaders(scope=message)
+                response_headers.setdefault("X-Content-Type-Options", "nosniff")
+                response_headers.setdefault("X-Frame-Options", "DENY")
+                response_headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+                response_headers.setdefault(
+                    "Permissions-Policy", "camera=(), microphone=(), geolocation=()"
+                )
+                if self.enable_hsts:
+                    response_headers.setdefault(
+                        "Strict-Transport-Security",
+                        "max-age=31536000; includeSubDomains",
+                    )
             await send(message)
 
         await self.app(scope, receive, send_wrapper)
@@ -123,10 +155,31 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
-    # Registration is LIFO: UnhandledException -> CORS -> RequestID (outermost).
-    # Unhandled 500s are converted before exiting CORSMiddleware and RequestIDMiddleware
-    # so error responses always retain CORS headers and X-Request-ID.
+    # Registration is LIFO:
+    # RateLimit -> UnhandledException -> SecurityHeaders -> CORS -> RequestID (outermost).
+    # Keeping CORS and RequestID outermost ensures 429 and 500 responses retain
+    # CORS headers, security headers, and X-Request-ID.
+    if settings.rate_limit_enabled:
+        general_limiter = InMemoryRateLimiter(
+            max_requests=settings.rate_limit_requests,
+            window_seconds=settings.rate_limit_window_seconds,
+        )
+        sensitive_limiter = InMemoryRateLimiter(
+            max_requests=settings.rate_limit_sensitive_requests,
+            window_seconds=settings.rate_limit_window_seconds,
+        )
+        application.add_middleware(
+            RateLimitMiddleware,
+            general_limiter=general_limiter,
+            sensitive_limiter=sensitive_limiter,
+            api_prefix=settings.api_v1_prefix,
+        )
+
     application.add_middleware(UnhandledExceptionMiddleware)
+    application.add_middleware(
+        SecurityHeadersMiddleware,
+        enable_hsts=settings.app_env in ("staging", "production"),
+    )
     application.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,

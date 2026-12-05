@@ -27,6 +27,12 @@ class Settings(BaseSettings):
     db_statement_cache_size: int = Field(default=0, ge=0)
     db_echo: bool = False
 
+    # Rate Limiting
+    rate_limit_enabled: bool = True
+    rate_limit_requests: int = Field(default=120, ge=1, le=10000)
+    rate_limit_sensitive_requests: int = Field(default=30, ge=1, le=1000)
+    rate_limit_window_seconds: int = Field(default=60, ge=1, le=3600)
+
     # Supabase Auth & JWT Verification
     supabase_url: str | None = None
     supabase_jwt_issuer: str | None = None
@@ -113,6 +119,23 @@ class Settings(BaseSettings):
             if url_value is not None and urlsplit(url_value).scheme != "https":
                 raise ValueError(
                     f"{field_name} must use 'https://' in {self.app_env} environments."
+                )
+        return self
+
+    @model_validator(mode="after")
+    def enforce_production_safety_settings(self) -> "Settings":
+        """Reject unsafe debug/transport settings in staging and production."""
+        if self.app_env not in ("staging", "production"):
+            return self
+
+        if self.db_echo:
+            raise ValueError(f"db_echo must be false in {self.app_env} environments.")
+
+        for origin in self.cors_origin_list:
+            parsed = urlsplit(origin)
+            if parsed.scheme != "https" and parsed.hostname not in {"localhost", "127.0.0.1"}:
+                raise ValueError(
+                    f"Non-localhost CORS origin '{origin}' must use 'https://' in {self.app_env}."
                 )
         return self
 
