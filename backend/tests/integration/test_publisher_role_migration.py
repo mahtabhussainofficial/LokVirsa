@@ -79,6 +79,9 @@ def test_publisher_role_migration_offline_sql_upgrade_and_downgrade(
         assert "GRANT INSERT" not in upgrade_sql
         assert "SECURITY DEFINER" in upgrade_sql
         assert "SET search_path = pg_catalog, public" in upgrade_sql
+        assert "pg_catalog.coalesce" not in upgrade_sql.lower()
+        assert "coalesce(" in upgrade_sql.lower()
+        assert "select distinct" not in upgrade_sql.lower()
         assert "db_session_user" in upgrade_sql
         assert "trg_editorial_audit_logs_immutable" in upgrade_sql
         assert "prevent_editorial_audit_log_mutation" in upgrade_sql

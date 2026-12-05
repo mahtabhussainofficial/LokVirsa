@@ -311,6 +311,9 @@ async def test_validate_publisher_role_accepts_editorial_role() -> None:
     session = _mock_validation_session(role_row=_valid_role_row())
     role = await validate_publisher_role(session)
     assert role == "lokvirsa_publisher"
+    role_query_sql = str(session.execute.call_args_list[0].args[0].text)
+    assert "has_table_privilege(          current_user,           c.oid," in role_query_sql
+    assert "format('%I.%I', n.nspname, c.relname)" not in role_query_sql
 
 
 @pytest.mark.anyio

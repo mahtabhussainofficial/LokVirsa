@@ -3,11 +3,22 @@ import uuid
 
 import pytest
 from app.core.config import get_settings
+from app.modules.learning.models import ReviewStatus
 from app.modules.learning.publishing.credentials import (
     create_publish_engine,
     validate_publisher_role,
 )
-from app.modules.learning.publishing.service import unpublish_parent
+from app.modules.learning.publishing.service import (
+    InvalidReviewTransitionError,
+    PublishValidationError,
+    UnpublishBlockedError,
+    publish_parent,
+    publish_script,
+    transition_script_review,
+    unpublish_parent,
+    unpublish_script,
+)
+from app.modules.profiles.models import PunjabiScript
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
@@ -439,6 +450,238 @@ async def test_live_publisher_role_validation_with_publish_database_url() -> Non
                     )
             finally:
                 await tx.rollback()
+    finally:
+        await engine.dispose()
+        get_settings.cache_clear()
+
+
+@pytest.mark.anyio
+@pytest.mark.skipif(
+    not os.getenv("TEST_DATABASE_URL"),
+    reason="Set TEST_DATABASE_URL to run live editorial review and publish workflow tests.",
+)
+async def test_live_review_publish_and_unpublish_script_workflow() -> None:
+    test_db_url = os.environ["TEST_DATABASE_URL"]
+    engine = create_async_engine(test_db_url, connect_args={"statement_cache_size": 0})
+    cat_id = uuid.uuid4()
+    letter_id = uuid.uuid4()
+    word_id = uuid.uuid4()
+    sentence_id = uuid.uuid4()
+    lesson_id = uuid.uuid4()
+    suffix = cat_id.hex[:8]
+
+    try:
+        async with engine.connect() as conn:
+            outer_tx = await conn.begin()
+            try:
+                await conn.execute(
+                    text(
+                        "INSERT INTO public.learning_categories (id, slug, is_published) "
+                        "VALUES (:cid, :slug, false)"
+                    ),
+                    {"cid": cat_id, "slug": f"wf-cat-{suffix}"},
+                )
+                await conn.execute(
+                    text(
+                        "INSERT INTO public.learning_category_scripts "
+                        "(category_id, script, title, review_status, is_published) "
+                        "VALUES (:cid, 'gurmukhi', 'ਵਰਣਮਾਲਾ', 'draft', false)"
+                    ),
+                    {"cid": cat_id},
+                )
+                await conn.execute(
+                    text(
+                        "INSERT INTO public.alphabet_letters (id, category_id, is_published) "
+                        "VALUES (:lid, :cid, false)"
+                    ),
+                    {"lid": letter_id, "cid": cat_id},
+                )
+                await conn.execute(
+                    text(
+                        "INSERT INTO public.alphabet_letter_scripts "
+                        "(letter_id, script, character, letter_name, letter_order, "
+                        "review_status, is_published) VALUES "
+                        "(:lid, 'gurmukhi', 'ਪ', 'Pappa', 26, 'draft', false)"
+                    ),
+                    {"lid": letter_id},
+                )
+                await conn.execute(
+                    text(
+                        "INSERT INTO public.vocabulary_words "
+                        "(id, category_id, english_meaning, is_published) "
+                        "VALUES (:wid, :cid, 'Water', false)"
+                    ),
+                    {"wid": word_id, "cid": cat_id},
+                )
+                await conn.execute(
+                    text(
+                        "INSERT INTO public.vocabulary_word_scripts "
+                        "(word_id, script, word_text, starting_letter_id, "
+                        "review_status, is_published) VALUES "
+                        "(:wid, 'gurmukhi', 'ਪਾਣੀ', :lid, 'draft', false)"
+                    ),
+                    {"wid": word_id, "lid": letter_id},
+                )
+                await conn.execute(
+                    text(
+                        "INSERT INTO public.example_sentences "
+                        "(id, word_id, english_translation, is_published) "
+                        "VALUES (:sid, :wid, 'Drink water.', false)"
+                    ),
+                    {"sid": sentence_id, "wid": word_id},
+                )
+                await conn.execute(
+                    text(
+                        "INSERT INTO public.example_sentence_scripts "
+                        "(sentence_id, script, sentence_text, review_status, is_published) "
+                        "VALUES (:sid, 'gurmukhi', 'ਪਾਣੀ ਪੀਓ।', 'draft', false)"
+                    ),
+                    {"sid": sentence_id},
+                )
+                await conn.execute(
+                    text(
+                        "INSERT INTO public.lessons "
+                        "(id, category_id, slug, is_published) "
+                        "VALUES (:lsid, :cid, :slug, false)"
+                    ),
+                    {"lsid": lesson_id, "cid": cat_id, "slug": f"wf-lesson-{suffix}"},
+                )
+                await conn.execute(
+                    text(
+                        "INSERT INTO public.lesson_scripts "
+                        "(lesson_id, script, title, review_status, is_published) "
+                        "VALUES (:lsid, 'gurmukhi', 'ਪਾਣੀ ਸਬਕ', 'draft', false)"
+                    ),
+                    {"lsid": lesson_id},
+                )
+                await conn.execute(
+                    text(
+                        "INSERT INTO public.lesson_steps "
+                        "(lesson_id, step_order, step_type, letter_id, word_id, sentence_id) "
+                        "VALUES "
+                        "(:lsid, 1, 'letter_intro', :lid, NULL, NULL), "
+                        "(:lsid, 2, 'word_card', NULL, :wid, NULL), "
+                        "(:lsid, 3, 'sentence_practice', NULL, NULL, :sid)"
+                    ),
+                    {"lsid": lesson_id, "lid": letter_id, "wid": word_id, "sid": sentence_id},
+                )
+
+                session_factory = async_sessionmaker(
+                    bind=conn,
+                    class_=AsyncSession,
+                    expire_on_commit=False,
+                    autoflush=False,
+                    join_transaction_mode="create_savepoint",
+                )
+
+                # Failure cases: invalid direct draft->approved, unapproved publish_script,
+                # and publish_parent before any published script.
+                async with session_factory() as session:
+                    with pytest.raises(InvalidReviewTransitionError):
+                        async with session.begin():
+                            await transition_script_review(
+                                session,
+                                entity_type="category",
+                                entity_id=cat_id,
+                                script=PunjabiScript.GURMUKHI,
+                                to_status=ReviewStatus.APPROVED,
+                                reviewer="live-reviewer",
+                            )
+
+                    with pytest.raises(PublishValidationError):
+                        async with session.begin():
+                            await publish_script(
+                                session,
+                                entity_type="category",
+                                entity_id=cat_id,
+                                script=PunjabiScript.GURMUKHI,
+                                actor="live-publisher",
+                            )
+
+                    with pytest.raises(PublishValidationError):
+                        async with session.begin():
+                            await publish_parent(
+                                session,
+                                entity_type="category",
+                                entity_id=cat_id,
+                                actor="live-publisher",
+                            )
+
+                # Success path: draft -> in_review -> approved -> publish_script -> publish_parent
+                for entity_type, entity_id in (
+                    ("category", cat_id),
+                    ("letter", letter_id),
+                    ("word", word_id),
+                    ("sentence", sentence_id),
+                    ("lesson", lesson_id),
+                ):
+                    async with session_factory() as session, session.begin():
+                        c1 = await transition_script_review(
+                            session,
+                            entity_type=entity_type,
+                            entity_id=entity_id,
+                            script=PunjabiScript.GURMUKHI,
+                            to_status=ReviewStatus.IN_REVIEW,
+                            reviewer="live-reviewer",
+                        )
+                        assert c1[-1].new_value == "in_review"
+
+                    async with session_factory() as session, session.begin():
+                        c2 = await transition_script_review(
+                            session,
+                            entity_type=entity_type,
+                            entity_id=entity_id,
+                            script=PunjabiScript.GURMUKHI,
+                            to_status=ReviewStatus.APPROVED,
+                            reviewer="live-reviewer",
+                            notes="Verified in live test.",
+                        )
+                        assert c2[-1].new_value == "approved"
+
+                    async with session_factory() as session, session.begin():
+                        c3 = await publish_script(
+                            session,
+                            entity_type=entity_type,
+                            entity_id=entity_id,
+                            script=PunjabiScript.GURMUKHI,
+                            actor="live-publisher",
+                        )
+                        assert c3[-1].new_value is True
+
+                    async with session_factory() as session, session.begin():
+                        c4 = await publish_parent(
+                            session,
+                            entity_type=entity_type,
+                            entity_id=entity_id,
+                            actor="live-publisher",
+                        )
+                        assert c4[-1].new_value is True
+
+                # Unpublishing last script on published lesson without --force must fail.
+                async with session_factory() as session:
+                    with pytest.raises(UnpublishBlockedError):
+                        async with session.begin():
+                            await unpublish_script(
+                                session,
+                                entity_type="lesson",
+                                entity_id=lesson_id,
+                                script=PunjabiScript.GURMUKHI,
+                                actor="live-publisher",
+                            )
+
+                # Unpublishing lesson script with cascade_dependents=True succeeds.
+                async with session_factory() as session, session.begin():
+                    unpub_changes = await unpublish_script(
+                        session,
+                        entity_type="lesson",
+                        entity_id=lesson_id,
+                        script=PunjabiScript.GURMUKHI,
+                        actor="live-publisher",
+                        cascade_dependents=True,
+                    )
+                    assert len(unpub_changes) == 2
+            finally:
+                await outer_tx.rollback()
     finally:
         await engine.dispose()
         get_settings.cache_clear()

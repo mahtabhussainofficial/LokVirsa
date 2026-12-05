@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -125,6 +127,14 @@ export function AlphabetLetterDetail({
         >
           Previous Letter
         </Button>
+
+        <Link
+          href={`/learn/words?script=${activeScript}&starting_letter_id=${encodeURIComponent(letter.id)}`}
+          className="inline-flex min-h-9 items-center rounded-sm border border-neutral-300 bg-white px-3.5 py-2 text-xs font-semibold text-black hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+        >
+          Words Starting With This Letter
+        </Link>
+
         <Button
           type="button"
           variant="primary"

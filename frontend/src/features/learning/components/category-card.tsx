@@ -64,7 +64,12 @@ export function CategoryCard({ category, activeScript, index }: CategoryCardProp
             Open Alphabet
           </Link>
         ) : (
-          <span className="font-medium text-black">{scriptMeta.label}</span>
+          <Link
+            href={`/learn/words?script=${activeScript}&category_id=${encodeURIComponent(category.id)}`}
+            className="inline-flex min-h-8 items-center rounded-sm border border-black bg-brand px-2.5 py-1 font-semibold text-black hover:bg-[#93e60d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+          >
+            Open Words
+          </Link>
         )}
       </div>
     </article>

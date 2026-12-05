@@ -9,6 +9,7 @@ const navItems = [
   { href: "/", label: "Home" },
   { href: "/learn", label: "Kids Zone" },
   { href: "/learn/alphabets", label: "Alphabets" },
+  { href: "/learn/words", label: "Words" },
 ] as const;
 
 export function SiteHeader() {
