@@ -39,12 +39,18 @@ export function KidsZoneCategoriesView() {
           learners.
         </p>
 
-        <div>
+        <div className="flex flex-wrap gap-3">
           <Link
             href="/learn/alphabets"
             className="inline-flex min-h-11 items-center justify-center rounded-sm border border-black bg-brand px-4 py-2 text-sm font-semibold text-black hover:bg-[#93e60d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
           >
             Explore Punjabi Alphabet
+          </Link>
+          <Link
+            href={`/learn/words?script=${activeScript}`}
+            className="inline-flex min-h-11 items-center justify-center rounded-sm border border-neutral-300 bg-white px-4 py-2 text-sm font-semibold text-black hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+          >
+            Browse Vocabulary Words
           </Link>
         </div>
 

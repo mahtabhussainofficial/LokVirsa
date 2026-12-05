@@ -354,7 +354,7 @@ def upgrade() -> None:
             v_dep RECORD;
             v_blockers text[] := ARRAY[]::text[];
         BEGIN
-            v_actor := pg_catalog.btrim(pg_catalog.coalesce(p_actor, ''));
+            v_actor := pg_catalog.btrim(COALESCE(p_actor, ''));
             IF pg_catalog.char_length(v_actor) = 0 THEN
                 RAISE EXCEPTION 'PUBLISH_VALIDATION: Actor identity must be non-empty.';
             END IF;
@@ -435,10 +435,15 @@ def upgrade() -> None:
 
             ELSIF p_entity_type = 'letter' THEN
                 FOR v_dep IN
-                    SELECT DISTINCT l.id
+                    SELECT l.id
                     FROM public.lessons AS l
-                    JOIN public.lesson_steps AS ls ON ls.lesson_id = l.id
-                    WHERE ls.letter_id = p_entity_id AND l.is_published = true
+                    WHERE l.is_published = true
+                      AND EXISTS (
+                          SELECT 1
+                          FROM public.lesson_steps AS ls
+                          WHERE ls.lesson_id = l.id
+                            AND ls.letter_id = p_entity_id
+                      )
                     ORDER BY l.id ASC
                     FOR UPDATE OF l
                 LOOP
@@ -452,10 +457,15 @@ def upgrade() -> None:
                 END LOOP;
 
                 FOR v_dep IN
-                    SELECT DISTINCT w.id
+                    SELECT w.id
                     FROM public.vocabulary_words AS w
-                    JOIN public.vocabulary_word_scripts AS ws ON ws.word_id = w.id
-                    WHERE ws.starting_letter_id = p_entity_id AND w.is_published = true
+                    WHERE w.is_published = true
+                      AND EXISTS (
+                          SELECT 1
+                          FROM public.vocabulary_word_scripts AS ws
+                          WHERE ws.word_id = w.id
+                            AND ws.starting_letter_id = p_entity_id
+                      )
                     ORDER BY w.id ASC
                     FOR UPDATE OF w
                 LOOP
@@ -470,10 +480,15 @@ def upgrade() -> None:
 
             ELSIF p_entity_type = 'word' THEN
                 FOR v_dep IN
-                    SELECT DISTINCT l.id
+                    SELECT l.id
                     FROM public.lessons AS l
-                    JOIN public.lesson_steps AS ls ON ls.lesson_id = l.id
-                    WHERE ls.word_id = p_entity_id AND l.is_published = true
+                    WHERE l.is_published = true
+                      AND EXISTS (
+                          SELECT 1
+                          FROM public.lesson_steps AS ls
+                          WHERE ls.lesson_id = l.id
+                            AND ls.word_id = p_entity_id
+                      )
                     ORDER BY l.id ASC
                     FOR UPDATE OF l
                 LOOP
@@ -502,10 +517,15 @@ def upgrade() -> None:
 
             ELSIF p_entity_type = 'sentence' THEN
                 FOR v_dep IN
-                    SELECT DISTINCT l.id
+                    SELECT l.id
                     FROM public.lessons AS l
-                    JOIN public.lesson_steps AS ls ON ls.lesson_id = l.id
-                    WHERE ls.sentence_id = p_entity_id AND l.is_published = true
+                    WHERE l.is_published = true
+                      AND EXISTS (
+                          SELECT 1
+                          FROM public.lesson_steps AS ls
+                          WHERE ls.lesson_id = l.id
+                            AND ls.sentence_id = p_entity_id
+                      )
                     ORDER BY l.id ASC
                     FOR UPDATE OF l
                 LOOP
@@ -606,7 +626,7 @@ def upgrade() -> None:
             v_dep RECORD;
             v_blockers text[] := ARRAY[]::text[];
         BEGIN
-            v_actor := pg_catalog.btrim(pg_catalog.coalesce(p_actor, ''));
+            v_actor := pg_catalog.btrim(COALESCE(p_actor, ''));
             IF pg_catalog.char_length(v_actor) = 0 THEN
                 RAISE EXCEPTION 'PUBLISH_VALIDATION: Actor identity must be non-empty.';
             END IF;
@@ -623,45 +643,45 @@ def upgrade() -> None:
                 IF NOT FOUND THEN
                     RAISE EXCEPTION 'PUBLISH_VALIDATION: % % not found.', p_entity_type, p_entity_id;
                 END IF;
-                SELECT is_published INTO v_script_published
-                FROM public.learning_category_scripts
-                WHERE category_id = p_entity_id AND script = p_script FOR UPDATE;
+                SELECT s.is_published INTO v_script_published
+                FROM public.learning_category_scripts AS s
+                WHERE s.category_id = p_entity_id AND s.script = p_script FOR UPDATE;
             ELSIF p_entity_type = 'letter' THEN
                 SELECT is_published INTO v_parent_published
                 FROM public.alphabet_letters WHERE id = p_entity_id FOR UPDATE;
                 IF NOT FOUND THEN
                     RAISE EXCEPTION 'PUBLISH_VALIDATION: % % not found.', p_entity_type, p_entity_id;
                 END IF;
-                SELECT is_published INTO v_script_published
-                FROM public.alphabet_letter_scripts
-                WHERE letter_id = p_entity_id AND script = p_script FOR UPDATE;
+                SELECT s.is_published INTO v_script_published
+                FROM public.alphabet_letter_scripts AS s
+                WHERE s.letter_id = p_entity_id AND s.script = p_script FOR UPDATE;
             ELSIF p_entity_type = 'word' THEN
                 SELECT is_published INTO v_parent_published
                 FROM public.vocabulary_words WHERE id = p_entity_id FOR UPDATE;
                 IF NOT FOUND THEN
                     RAISE EXCEPTION 'PUBLISH_VALIDATION: % % not found.', p_entity_type, p_entity_id;
                 END IF;
-                SELECT is_published INTO v_script_published
-                FROM public.vocabulary_word_scripts
-                WHERE word_id = p_entity_id AND script = p_script FOR UPDATE;
+                SELECT s.is_published INTO v_script_published
+                FROM public.vocabulary_word_scripts AS s
+                WHERE s.word_id = p_entity_id AND s.script = p_script FOR UPDATE;
             ELSIF p_entity_type = 'sentence' THEN
                 SELECT is_published INTO v_parent_published
                 FROM public.example_sentences WHERE id = p_entity_id FOR UPDATE;
                 IF NOT FOUND THEN
                     RAISE EXCEPTION 'PUBLISH_VALIDATION: % % not found.', p_entity_type, p_entity_id;
                 END IF;
-                SELECT is_published INTO v_script_published
-                FROM public.example_sentence_scripts
-                WHERE sentence_id = p_entity_id AND script = p_script FOR UPDATE;
+                SELECT s.is_published INTO v_script_published
+                FROM public.example_sentence_scripts AS s
+                WHERE s.sentence_id = p_entity_id AND s.script = p_script FOR UPDATE;
             ELSIF p_entity_type = 'lesson' THEN
                 SELECT is_published INTO v_parent_published
                 FROM public.lessons WHERE id = p_entity_id FOR UPDATE;
                 IF NOT FOUND THEN
                     RAISE EXCEPTION 'PUBLISH_VALIDATION: % % not found.', p_entity_type, p_entity_id;
                 END IF;
-                SELECT is_published INTO v_script_published
-                FROM public.lesson_scripts
-                WHERE lesson_id = p_entity_id AND script = p_script FOR UPDATE;
+                SELECT s.is_published INTO v_script_published
+                FROM public.lesson_scripts AS s
+                WHERE s.lesson_id = p_entity_id AND s.script = p_script FOR UPDATE;
             ELSE
                 RAISE EXCEPTION 'PUBLISH_VALIDATION: Unsupported entity_type ''%''.', p_entity_type;
             END IF;
@@ -677,14 +697,17 @@ def upgrade() -> None:
 
             IF p_entity_type = 'letter' THEN
                 FOR v_dep IN
-                    SELECT DISTINCT l.id AS lesson_id, ls.script
-                    FROM public.lessons AS l
-                    JOIN public.lesson_steps AS st ON st.lesson_id = l.id
-                    JOIN public.lesson_scripts AS ls ON ls.lesson_id = l.id
-                    WHERE st.letter_id = p_entity_id
-                      AND ls.script = p_script
+                    SELECT ls.lesson_id, ls.script
+                    FROM public.lesson_scripts AS ls
+                    WHERE ls.script = p_script
                       AND ls.is_published = true
-                    ORDER BY l.id ASC
+                      AND EXISTS (
+                          SELECT 1
+                          FROM public.lesson_steps AS st
+                          WHERE st.lesson_id = ls.lesson_id
+                            AND st.letter_id = p_entity_id
+                      )
+                    ORDER BY ls.lesson_id ASC
                     FOR UPDATE OF ls
                 LOOP
                     IF NOT p_cascade_dependents THEN
@@ -720,14 +743,17 @@ def upgrade() -> None:
 
             ELSIF p_entity_type = 'word' THEN
                 FOR v_dep IN
-                    SELECT DISTINCT l.id AS lesson_id, ls.script
-                    FROM public.lessons AS l
-                    JOIN public.lesson_steps AS st ON st.lesson_id = l.id
-                    JOIN public.lesson_scripts AS ls ON ls.lesson_id = l.id
-                    WHERE st.word_id = p_entity_id
-                      AND ls.script = p_script
+                    SELECT ls.lesson_id, ls.script
+                    FROM public.lesson_scripts AS ls
+                    WHERE ls.script = p_script
                       AND ls.is_published = true
-                    ORDER BY l.id ASC
+                      AND EXISTS (
+                          SELECT 1
+                          FROM public.lesson_steps AS st
+                          WHERE st.lesson_id = ls.lesson_id
+                            AND st.word_id = p_entity_id
+                      )
+                    ORDER BY ls.lesson_id ASC
                     FOR UPDATE OF ls
                 LOOP
                     IF NOT p_cascade_dependents THEN
@@ -743,14 +769,17 @@ def upgrade() -> None:
 
             ELSIF p_entity_type = 'sentence' THEN
                 FOR v_dep IN
-                    SELECT DISTINCT l.id AS lesson_id, ls.script
-                    FROM public.lessons AS l
-                    JOIN public.lesson_steps AS st ON st.lesson_id = l.id
-                    JOIN public.lesson_scripts AS ls ON ls.lesson_id = l.id
-                    WHERE st.sentence_id = p_entity_id
-                      AND ls.script = p_script
+                    SELECT ls.lesson_id, ls.script
+                    FROM public.lesson_scripts AS ls
+                    WHERE ls.script = p_script
                       AND ls.is_published = true
-                    ORDER BY l.id ASC
+                      AND EXISTS (
+                          SELECT 1
+                          FROM public.lesson_steps AS st
+                          WHERE st.lesson_id = ls.lesson_id
+                            AND st.sentence_id = p_entity_id
+                      )
+                    ORDER BY ls.lesson_id ASC
                     FOR UPDATE OF ls
                 LOOP
                     IF NOT p_cascade_dependents THEN
@@ -773,39 +802,39 @@ def upgrade() -> None:
 
             IF p_entity_type = 'category' THEN
                 SELECT count(*) INTO v_other_published_count
-                FROM public.learning_category_scripts
-                WHERE category_id = p_entity_id
-                  AND script <> p_script
-                  AND is_published = true
-                  AND review_status = 'approved'::public.review_status;
+                FROM public.learning_category_scripts AS s
+                WHERE s.category_id = p_entity_id
+                  AND s.script <> p_script
+                  AND s.is_published = true
+                  AND s.review_status = 'approved'::public.review_status;
             ELSIF p_entity_type = 'letter' THEN
                 SELECT count(*) INTO v_other_published_count
-                FROM public.alphabet_letter_scripts
-                WHERE letter_id = p_entity_id
-                  AND script <> p_script
-                  AND is_published = true
-                  AND review_status = 'approved'::public.review_status;
+                FROM public.alphabet_letter_scripts AS s
+                WHERE s.letter_id = p_entity_id
+                  AND s.script <> p_script
+                  AND s.is_published = true
+                  AND s.review_status = 'approved'::public.review_status;
             ELSIF p_entity_type = 'word' THEN
                 SELECT count(*) INTO v_other_published_count
-                FROM public.vocabulary_word_scripts
-                WHERE word_id = p_entity_id
-                  AND script <> p_script
-                  AND is_published = true
-                  AND review_status = 'approved'::public.review_status;
+                FROM public.vocabulary_word_scripts AS s
+                WHERE s.word_id = p_entity_id
+                  AND s.script <> p_script
+                  AND s.is_published = true
+                  AND s.review_status = 'approved'::public.review_status;
             ELSIF p_entity_type = 'sentence' THEN
                 SELECT count(*) INTO v_other_published_count
-                FROM public.example_sentence_scripts
-                WHERE sentence_id = p_entity_id
-                  AND script <> p_script
-                  AND is_published = true
-                  AND review_status = 'approved'::public.review_status;
+                FROM public.example_sentence_scripts AS s
+                WHERE s.sentence_id = p_entity_id
+                  AND s.script <> p_script
+                  AND s.is_published = true
+                  AND s.review_status = 'approved'::public.review_status;
             ELSE
                 SELECT count(*) INTO v_other_published_count
-                FROM public.lesson_scripts
-                WHERE lesson_id = p_entity_id
-                  AND script <> p_script
-                  AND is_published = true
-                  AND review_status = 'approved'::public.review_status;
+                FROM public.lesson_scripts AS s
+                WHERE s.lesson_id = p_entity_id
+                  AND s.script <> p_script
+                  AND s.is_published = true
+                  AND s.review_status = 'approved'::public.review_status;
             END IF;
 
             IF v_parent_published AND v_other_published_count = 0 THEN
@@ -821,25 +850,25 @@ def upgrade() -> None:
             END IF;
 
             IF p_entity_type = 'category' THEN
-                UPDATE public.learning_category_scripts
+                UPDATE public.learning_category_scripts AS s
                 SET is_published = false, updated_at = pg_catalog.clock_timestamp()
-                WHERE category_id = p_entity_id AND script = p_script AND is_published = true;
+                WHERE s.category_id = p_entity_id AND s.script = p_script AND s.is_published = true;
             ELSIF p_entity_type = 'letter' THEN
-                UPDATE public.alphabet_letter_scripts
+                UPDATE public.alphabet_letter_scripts AS s
                 SET is_published = false, updated_at = pg_catalog.clock_timestamp()
-                WHERE letter_id = p_entity_id AND script = p_script AND is_published = true;
+                WHERE s.letter_id = p_entity_id AND s.script = p_script AND s.is_published = true;
             ELSIF p_entity_type = 'word' THEN
-                UPDATE public.vocabulary_word_scripts
+                UPDATE public.vocabulary_word_scripts AS s
                 SET is_published = false, updated_at = pg_catalog.clock_timestamp()
-                WHERE word_id = p_entity_id AND script = p_script AND is_published = true;
+                WHERE s.word_id = p_entity_id AND s.script = p_script AND s.is_published = true;
             ELSIF p_entity_type = 'sentence' THEN
-                UPDATE public.example_sentence_scripts
+                UPDATE public.example_sentence_scripts AS s
                 SET is_published = false, updated_at = pg_catalog.clock_timestamp()
-                WHERE sentence_id = p_entity_id AND script = p_script AND is_published = true;
+                WHERE s.sentence_id = p_entity_id AND s.script = p_script AND s.is_published = true;
             ELSE
-                UPDATE public.lesson_scripts
+                UPDATE public.lesson_scripts AS s
                 SET is_published = false, updated_at = pg_catalog.clock_timestamp()
-                WHERE lesson_id = p_entity_id AND script = p_script AND is_published = true;
+                WHERE s.lesson_id = p_entity_id AND s.script = p_script AND s.is_published = true;
             END IF;
 
             IF FOUND THEN
@@ -904,7 +933,7 @@ def upgrade() -> None:
             v_new_notes text;
             v_entry text;
         BEGIN
-            v_reviewer := pg_catalog.btrim(pg_catalog.coalesce(p_reviewer, ''));
+            v_reviewer := pg_catalog.btrim(COALESCE(p_reviewer, ''));
             IF pg_catalog.char_length(v_reviewer) = 0 THEN
                 RAISE EXCEPTION 'PUBLISH_VALIDATION: Reviewer identity must be non-empty.';
             END IF;
@@ -914,46 +943,46 @@ def upgrade() -> None:
                 IF NOT FOUND THEN
                     RAISE EXCEPTION 'PUBLISH_VALIDATION: % % not found.', p_entity_type, p_entity_id;
                 END IF;
-                SELECT review_status, is_published, review_notes
+                SELECT s.review_status, s.is_published, s.review_notes
                 INTO v_current, v_is_published, v_existing_notes
-                FROM public.learning_category_scripts
-                WHERE category_id = p_entity_id AND script = p_script FOR UPDATE;
+                FROM public.learning_category_scripts AS s
+                WHERE s.category_id = p_entity_id AND s.script = p_script FOR UPDATE;
             ELSIF p_entity_type = 'letter' THEN
                 PERFORM 1 FROM public.alphabet_letters WHERE id = p_entity_id FOR UPDATE;
                 IF NOT FOUND THEN
                     RAISE EXCEPTION 'PUBLISH_VALIDATION: % % not found.', p_entity_type, p_entity_id;
                 END IF;
-                SELECT review_status, is_published, review_notes
+                SELECT s.review_status, s.is_published, s.review_notes
                 INTO v_current, v_is_published, v_existing_notes
-                FROM public.alphabet_letter_scripts
-                WHERE letter_id = p_entity_id AND script = p_script FOR UPDATE;
+                FROM public.alphabet_letter_scripts AS s
+                WHERE s.letter_id = p_entity_id AND s.script = p_script FOR UPDATE;
             ELSIF p_entity_type = 'word' THEN
                 PERFORM 1 FROM public.vocabulary_words WHERE id = p_entity_id FOR UPDATE;
                 IF NOT FOUND THEN
                     RAISE EXCEPTION 'PUBLISH_VALIDATION: % % not found.', p_entity_type, p_entity_id;
                 END IF;
-                SELECT review_status, is_published, review_notes
+                SELECT s.review_status, s.is_published, s.review_notes
                 INTO v_current, v_is_published, v_existing_notes
-                FROM public.vocabulary_word_scripts
-                WHERE word_id = p_entity_id AND script = p_script FOR UPDATE;
+                FROM public.vocabulary_word_scripts AS s
+                WHERE s.word_id = p_entity_id AND s.script = p_script FOR UPDATE;
             ELSIF p_entity_type = 'sentence' THEN
                 PERFORM 1 FROM public.example_sentences WHERE id = p_entity_id FOR UPDATE;
                 IF NOT FOUND THEN
                     RAISE EXCEPTION 'PUBLISH_VALIDATION: % % not found.', p_entity_type, p_entity_id;
                 END IF;
-                SELECT review_status, is_published, review_notes
+                SELECT s.review_status, s.is_published, s.review_notes
                 INTO v_current, v_is_published, v_existing_notes
-                FROM public.example_sentence_scripts
-                WHERE sentence_id = p_entity_id AND script = p_script FOR UPDATE;
+                FROM public.example_sentence_scripts AS s
+                WHERE s.sentence_id = p_entity_id AND s.script = p_script FOR UPDATE;
             ELSIF p_entity_type = 'lesson' THEN
                 PERFORM 1 FROM public.lessons WHERE id = p_entity_id FOR UPDATE;
                 IF NOT FOUND THEN
                     RAISE EXCEPTION 'PUBLISH_VALIDATION: % % not found.', p_entity_type, p_entity_id;
                 END IF;
-                SELECT review_status, is_published, review_notes
+                SELECT s.review_status, s.is_published, s.review_notes
                 INTO v_current, v_is_published, v_existing_notes
-                FROM public.lesson_scripts
-                WHERE lesson_id = p_entity_id AND script = p_script FOR UPDATE;
+                FROM public.lesson_scripts AS s
+                WHERE s.lesson_id = p_entity_id AND s.script = p_script FOR UPDATE;
             ELSE
                 RAISE EXCEPTION 'PUBLISH_VALIDATION: Unsupported entity_type ''%''.', p_entity_type;
             END IF;
@@ -982,7 +1011,7 @@ def upgrade() -> None:
                 );
             END IF;
 
-            v_notes_clean := pg_catalog.btrim(pg_catalog.coalesce(p_notes, ''));
+            v_notes_clean := pg_catalog.btrim(COALESCE(p_notes, ''));
             IF pg_catalog.char_length(v_notes_clean) > 0 THEN
                 v_entry := '[' || pg_catalog.to_char(v_now AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"+00:00"')
                     || '] ' || v_reviewer || ': ' || v_notes_clean;
@@ -997,30 +1026,30 @@ def upgrade() -> None:
             END IF;
 
             IF p_entity_type = 'category' THEN
-                UPDATE public.learning_category_scripts
+                UPDATE public.learning_category_scripts AS s
                 SET review_status = p_to_status, reviewed_by = v_reviewer, reviewed_at = v_now,
                     review_notes = v_new_notes, updated_at = v_now
-                WHERE category_id = p_entity_id AND script = p_script;
+                WHERE s.category_id = p_entity_id AND s.script = p_script;
             ELSIF p_entity_type = 'letter' THEN
-                UPDATE public.alphabet_letter_scripts
+                UPDATE public.alphabet_letter_scripts AS s
                 SET review_status = p_to_status, reviewed_by = v_reviewer, reviewed_at = v_now,
                     review_notes = v_new_notes, updated_at = v_now
-                WHERE letter_id = p_entity_id AND script = p_script;
+                WHERE s.letter_id = p_entity_id AND s.script = p_script;
             ELSIF p_entity_type = 'word' THEN
-                UPDATE public.vocabulary_word_scripts
+                UPDATE public.vocabulary_word_scripts AS s
                 SET review_status = p_to_status, reviewed_by = v_reviewer, reviewed_at = v_now,
                     review_notes = v_new_notes, updated_at = v_now
-                WHERE word_id = p_entity_id AND script = p_script;
+                WHERE s.word_id = p_entity_id AND s.script = p_script;
             ELSIF p_entity_type = 'sentence' THEN
-                UPDATE public.example_sentence_scripts
+                UPDATE public.example_sentence_scripts AS s
                 SET review_status = p_to_status, reviewed_by = v_reviewer, reviewed_at = v_now,
                     review_notes = v_new_notes, updated_at = v_now
-                WHERE sentence_id = p_entity_id AND script = p_script;
+                WHERE s.sentence_id = p_entity_id AND s.script = p_script;
             ELSE
-                UPDATE public.lesson_scripts
+                UPDATE public.lesson_scripts AS s
                 SET review_status = p_to_status, reviewed_by = v_reviewer, reviewed_at = v_now,
                     review_notes = v_new_notes, updated_at = v_now
-                WHERE lesson_id = p_entity_id AND script = p_script;
+                WHERE s.lesson_id = p_entity_id AND s.script = p_script;
             END IF;
 
             PERFORM public._editorial_record_audit(
@@ -1078,7 +1107,7 @@ def upgrade() -> None:
             v_letter_script_status public.review_status;
             v_letter_script_published boolean;
         BEGIN
-            v_actor := pg_catalog.btrim(pg_catalog.coalesce(p_actor, ''));
+            v_actor := pg_catalog.btrim(COALESCE(p_actor, ''));
             IF pg_catalog.char_length(v_actor) = 0 THEN
                 RAISE EXCEPTION 'PUBLISH_VALIDATION: Actor identity must be non-empty.';
             END IF;
@@ -1088,46 +1117,46 @@ def upgrade() -> None:
                 IF NOT FOUND THEN
                     RAISE EXCEPTION 'PUBLISH_VALIDATION: % % not found.', p_entity_type, p_entity_id;
                 END IF;
-                SELECT review_status, reviewed_by, is_published
+                SELECT s.review_status, s.reviewed_by, s.is_published
                 INTO v_status, v_reviewed_by, v_is_published
-                FROM public.learning_category_scripts
-                WHERE category_id = p_entity_id AND script = p_script FOR UPDATE;
+                FROM public.learning_category_scripts AS s
+                WHERE s.category_id = p_entity_id AND s.script = p_script FOR UPDATE;
             ELSIF p_entity_type = 'letter' THEN
                 PERFORM 1 FROM public.alphabet_letters WHERE id = p_entity_id FOR UPDATE;
                 IF NOT FOUND THEN
                     RAISE EXCEPTION 'PUBLISH_VALIDATION: % % not found.', p_entity_type, p_entity_id;
                 END IF;
-                SELECT review_status, reviewed_by, is_published
+                SELECT s.review_status, s.reviewed_by, s.is_published
                 INTO v_status, v_reviewed_by, v_is_published
-                FROM public.alphabet_letter_scripts
-                WHERE letter_id = p_entity_id AND script = p_script FOR UPDATE;
+                FROM public.alphabet_letter_scripts AS s
+                WHERE s.letter_id = p_entity_id AND s.script = p_script FOR UPDATE;
             ELSIF p_entity_type = 'word' THEN
                 PERFORM 1 FROM public.vocabulary_words WHERE id = p_entity_id FOR UPDATE;
                 IF NOT FOUND THEN
                     RAISE EXCEPTION 'PUBLISH_VALIDATION: % % not found.', p_entity_type, p_entity_id;
                 END IF;
-                SELECT review_status, reviewed_by, is_published, starting_letter_id
+                SELECT s.review_status, s.reviewed_by, s.is_published, s.starting_letter_id
                 INTO v_status, v_reviewed_by, v_is_published, v_starting_letter_id
-                FROM public.vocabulary_word_scripts
-                WHERE word_id = p_entity_id AND script = p_script FOR UPDATE;
+                FROM public.vocabulary_word_scripts AS s
+                WHERE s.word_id = p_entity_id AND s.script = p_script FOR UPDATE;
             ELSIF p_entity_type = 'sentence' THEN
                 PERFORM 1 FROM public.example_sentences WHERE id = p_entity_id FOR UPDATE;
                 IF NOT FOUND THEN
                     RAISE EXCEPTION 'PUBLISH_VALIDATION: % % not found.', p_entity_type, p_entity_id;
                 END IF;
-                SELECT review_status, reviewed_by, is_published
+                SELECT s.review_status, s.reviewed_by, s.is_published
                 INTO v_status, v_reviewed_by, v_is_published
-                FROM public.example_sentence_scripts
-                WHERE sentence_id = p_entity_id AND script = p_script FOR UPDATE;
+                FROM public.example_sentence_scripts AS s
+                WHERE s.sentence_id = p_entity_id AND s.script = p_script FOR UPDATE;
             ELSIF p_entity_type = 'lesson' THEN
                 PERFORM 1 FROM public.lessons WHERE id = p_entity_id FOR UPDATE;
                 IF NOT FOUND THEN
                     RAISE EXCEPTION 'PUBLISH_VALIDATION: % % not found.', p_entity_type, p_entity_id;
                 END IF;
-                SELECT review_status, reviewed_by, is_published
+                SELECT s.review_status, s.reviewed_by, s.is_published
                 INTO v_status, v_reviewed_by, v_is_published
-                FROM public.lesson_scripts
-                WHERE lesson_id = p_entity_id AND script = p_script FOR UPDATE;
+                FROM public.lesson_scripts AS s
+                WHERE s.lesson_id = p_entity_id AND s.script = p_script FOR UPDATE;
             ELSE
                 RAISE EXCEPTION 'PUBLISH_VALIDATION: Unsupported entity_type ''%''.', p_entity_type;
             END IF;
@@ -1143,7 +1172,7 @@ def upgrade() -> None:
                     'PUBLISH_VALIDATION: Cannot publish %_script (%, %): review_status is ''%'', expected ''approved''.',
                     p_entity_type, p_entity_id, p_script, v_status;
             END IF;
-            IF pg_catalog.char_length(pg_catalog.btrim(pg_catalog.coalesce(v_reviewed_by, ''))) = 0 THEN
+            IF pg_catalog.char_length(pg_catalog.btrim(COALESCE(v_reviewed_by, ''))) = 0 THEN
                 RAISE EXCEPTION
                     'PUBLISH_VALIDATION: Cannot publish %_script (%, %): approved script is missing reviewer identity.',
                     p_entity_type, p_entity_id, p_script;
@@ -1160,10 +1189,10 @@ def upgrade() -> None:
                         'PUBLISH_VALIDATION: Word % (%) references unpublished starting_letter_id %.',
                         p_entity_id, p_script, v_starting_letter_id;
                 END IF;
-                SELECT review_status, is_published
+                SELECT s.review_status, s.is_published
                 INTO v_letter_script_status, v_letter_script_published
-                FROM public.alphabet_letter_scripts
-                WHERE letter_id = v_starting_letter_id AND script = p_script FOR UPDATE;
+                FROM public.alphabet_letter_scripts AS s
+                WHERE s.letter_id = v_starting_letter_id AND s.script = p_script FOR UPDATE;
                 IF NOT FOUND OR v_letter_script_status <> 'approved'::public.review_status OR NOT v_letter_script_published THEN
                     RAISE EXCEPTION
                         'PUBLISH_VALIDATION: Word % (%) starting_letter_id % is not approved and published in ''%''.',
@@ -1180,25 +1209,25 @@ def upgrade() -> None:
             END IF;
 
             IF p_entity_type = 'category' THEN
-                UPDATE public.learning_category_scripts
+                UPDATE public.learning_category_scripts AS s
                 SET is_published = true, updated_at = pg_catalog.clock_timestamp()
-                WHERE category_id = p_entity_id AND script = p_script;
+                WHERE s.category_id = p_entity_id AND s.script = p_script;
             ELSIF p_entity_type = 'letter' THEN
-                UPDATE public.alphabet_letter_scripts
+                UPDATE public.alphabet_letter_scripts AS s
                 SET is_published = true, updated_at = pg_catalog.clock_timestamp()
-                WHERE letter_id = p_entity_id AND script = p_script;
+                WHERE s.letter_id = p_entity_id AND s.script = p_script;
             ELSIF p_entity_type = 'word' THEN
-                UPDATE public.vocabulary_word_scripts
+                UPDATE public.vocabulary_word_scripts AS s
                 SET is_published = true, updated_at = pg_catalog.clock_timestamp()
-                WHERE word_id = p_entity_id AND script = p_script;
+                WHERE s.word_id = p_entity_id AND s.script = p_script;
             ELSIF p_entity_type = 'sentence' THEN
-                UPDATE public.example_sentence_scripts
+                UPDATE public.example_sentence_scripts AS s
                 SET is_published = true, updated_at = pg_catalog.clock_timestamp()
-                WHERE sentence_id = p_entity_id AND script = p_script;
+                WHERE s.sentence_id = p_entity_id AND s.script = p_script;
             ELSE
-                UPDATE public.lesson_scripts
+                UPDATE public.lesson_scripts AS s
                 SET is_published = true, updated_at = pg_catalog.clock_timestamp()
-                WHERE lesson_id = p_entity_id AND script = p_script;
+                WHERE s.lesson_id = p_entity_id AND s.script = p_script;
             END IF;
 
             PERFORM public._editorial_record_audit(
@@ -1256,7 +1285,7 @@ def upgrade() -> None:
             v_ws RECORD;
             v_ls RECORD;
         BEGIN
-            v_actor := pg_catalog.btrim(pg_catalog.coalesce(p_actor, ''));
+            v_actor := pg_catalog.btrim(COALESCE(p_actor, ''));
             IF pg_catalog.char_length(v_actor) = 0 THEN
                 RAISE EXCEPTION 'PUBLISH_VALIDATION: Actor identity must be non-empty.';
             END IF;
@@ -1291,11 +1320,11 @@ def upgrade() -> None:
                         p_entity_id, v_category_id;
                 END IF;
                 SELECT count(*) INTO v_native_count
-                FROM public.alphabet_letter_scripts
-                WHERE letter_id = p_entity_id
-                  AND is_published = true
-                  AND review_status = 'approved'::public.review_status
-                  AND script IN ('shahmukhi'::public.punjabi_script, 'gurmukhi'::public.punjabi_script);
+                FROM public.alphabet_letter_scripts AS s
+                WHERE s.letter_id = p_entity_id
+                  AND s.is_published = true
+                  AND s.review_status = 'approved'::public.review_status
+                  AND s.script IN ('shahmukhi'::public.punjabi_script, 'gurmukhi'::public.punjabi_script);
                 IF v_native_count = 0 THEN
                     RAISE EXCEPTION
                         'PUBLISH_VALIDATION: Letter % requires at least one approved and published native script (shahmukhi or gurmukhi).',
@@ -1316,11 +1345,11 @@ def upgrade() -> None:
                         p_entity_id, v_category_id;
                 END IF;
                 FOR v_ws IN
-                    SELECT script, starting_letter_id
-                    FROM public.vocabulary_word_scripts
-                    WHERE word_id = p_entity_id
-                      AND is_published = true AND review_status = 'approved'::public.review_status
-                    ORDER BY script ASC
+                    SELECT ws.script, ws.starting_letter_id
+                    FROM public.vocabulary_word_scripts AS ws
+                    WHERE ws.word_id = p_entity_id
+                      AND ws.is_published = true AND ws.review_status = 'approved'::public.review_status
+                    ORDER BY ws.script ASC
                     FOR UPDATE
                 LOOP
                     v_pub_count := v_pub_count + 1;
@@ -1377,11 +1406,11 @@ def upgrade() -> None:
                         p_entity_id, v_category_id;
                 END IF;
                 FOR v_ls IN
-                    SELECT script
-                    FROM public.lesson_scripts
-                    WHERE lesson_id = p_entity_id
-                      AND is_published = true AND review_status = 'approved'::public.review_status
-                    ORDER BY script ASC
+                    SELECT ls.script
+                    FROM public.lesson_scripts AS ls
+                    WHERE ls.lesson_id = p_entity_id
+                      AND ls.is_published = true AND ls.review_status = 'approved'::public.review_status
+                    ORDER BY ls.script ASC
                     FOR UPDATE
                 LOOP
                     v_pub_count := v_pub_count + 1;

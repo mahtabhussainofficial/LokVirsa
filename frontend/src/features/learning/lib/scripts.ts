@@ -68,6 +68,20 @@ export function getScriptTextClass(script: PunjabiScript): string {
   }
 }
 
+export function parsePunjabiScript(value: string | null): PunjabiScript {
+  if (value === "shahmukhi" || value === "gurmukhi" || value === "roman") {
+    return value;
+  }
+  return DEFAULT_PUNJABI_SCRIPT;
+}
+
+export function parseDifficultyLevel(value: string | null): DifficultyLevel | "all" {
+  if (value === "beginner" || value === "intermediate" || value === "advanced") {
+    return value;
+  }
+  return "all";
+}
+
 export function formatDifficultyLabel(level: DifficultyLevel): string {
   switch (level) {
     case "beginner":

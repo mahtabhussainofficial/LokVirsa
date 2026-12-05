@@ -173,7 +173,7 @@ async def validate_publisher_role(session: AsyncSession) -> str:
                 "      AND NOT (n.nspname = 'public' AND c.relname = ANY(:protected_tables)) "
                 "      AND has_table_privilege("
                 "          current_user, "
-                "          format('%I.%I', n.nspname, c.relname), "
+                "          c.oid, "
                 "          'SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER'"
                 "      )"
                 ") AS has_unrelated_table_priv "
