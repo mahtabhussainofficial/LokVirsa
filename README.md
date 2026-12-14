@@ -1,77 +1,98 @@
 # LokVirsa
 
-**LokVirsa** is a long-term digital Punjabi ecosystem designed to preserve, promote, teach, and make Punjabi language and culture accessible through modern technology. The initial product focuses on helping children learn Punjabi through stories, cartoons, short lessons, and educational games across **Shahmukhi**, **Gurmukhi**, and **Roman Punjabi**.
+**A Punjabi learning platform, built to help the next generation connect with their language and heritage.**
+
+LokVirsa is a digital Punjabi ecosystem whose first product is a child-friendly learning experience. It is being built to make Punjabi learning accessible in **Shahmukhi, Gurmukhi, and Roman Punjabi**—with a focused foundation for learning categories, alphabets, vocabulary, and structured lessons.
+
+> **Project status:** Active development. The repository contains a working Next.js learning interface and a FastAPI API foundation. Published learning content, database connectivity, and some integrations require a configured PostgreSQL/Supabase environment. Stories, cartoons, games, and other ecosystem ideas are part of the longer-term vision, not a claim about features currently shipped.
 
 ---
 
-## Technology Stack
+## What’s in the project
 
-- **Frontend:** Next.js (App Router), TypeScript (strict), Tailwind CSS, shadcn/ui-compatible setup (deployed on Vercel)
-- **Backend:** Python, FastAPI — modular monolith, Ruff, pytest (deployed on Python hosting)
-- **Database, Auth & Storage:** PostgreSQL via Supabase, Supabase Auth, Supabase Storage (planned for Phase 4; not yet connected)
+- **Learning interface:** Browse learning categories, alphabet letters, vocabulary, and word details.
+- **Three Punjabi scripts:** Shahmukhi (RTL), Gurmukhi (LTR), and Roman Punjabi (LTR).
+- **Versioned API:** FastAPI endpoints for health, profiles, and public read-only learning content, including lessons.
+- **Content safeguards:** PostgreSQL migrations, Row Level Security (RLS), draft seed data, and an internal editorial review and publishing workflow.
+- **Product and engineering docs:** Product vision, architecture, design direction, schema, API conventions, roadmap, and publishing security.
+
+## Technology
+
+| Area | Technology |
+| --- | --- |
+| Web application | Next.js App Router, React, TypeScript, Tailwind CSS |
+| API | Python 3.12+, FastAPI, Pydantic |
+| Data access | PostgreSQL, SQLAlchemy async, asyncpg, Alembic |
+| Authentication foundation | Supabase JWT verification |
+| Database platform | Supabase-compatible PostgreSQL with RLS |
+| Quality tools | ESLint, TypeScript, pytest, Ruff |
+
+Supabase Storage and a complete frontend sign-in experience are not represented as finished features in this repository. See the [roadmap](./docs/DEVELOPMENT_ROADMAP.md) for implementation status and planned work.
 
 ---
 
-## Repository Structure
-
-LokVirsa uses a **single monorepo** containing separate frontend, backend, database migration, and documentation directories:
+## Repository layout
 
 ```text
-lokvirsa/
-├── AGENTS.md                 # Permanent engineering, design, and security rules
-├── README.md                 # Project overview, setup, and run instructions
-├── .env.example              # Environment variable template (no real secrets)
-├── docs/                     # Product, architecture, design, schema, API, and roadmap docs
-├── frontend/                 # Next.js + TypeScript web application
-│   └── src/
-│       ├── app/              # App Router routes, layout, and global styles
-│       ├── components/       # Reusable UI primitives (ui/) and shared components (shared/)
-│       ├── features/         # Feature-based modules (e.g., learning/)
-│       ├── hooks/            # Shared React hooks
-│       ├── lib/              # API client, environment config, and shared utilities
-│       └── types/            # Shared TypeScript types
-├── backend/                  # Python + FastAPI modular monolith
-│   ├── pyproject.toml        # Python dependencies, pytest, and Ruff configuration
-│   ├── app/
-│   │   ├── main.py           # FastAPI app factory, CORS, request ID, error handlers
-│   │   ├── api/v1/           # Versioned HTTP route handlers (thin layer)
-│   │   ├── core/             # Config, health service, logging, responses, exceptions
-│   │   ├── db/               # Database foundation (to be wired in Phase 4)
-│   │   └── modules/          # Domain modules (auth, content, learning, progress, games)
-│   └── tests/                # Unit and integration test suites
-├── supabase/                 # Database migrations and seed scripts (separate from app code)
-│   ├── migrations/
-│   └── seed/
-└── scripts/                  # Repository maintenance and developer utility scripts
+LokVirsa/
+├── README.md
+├── AGENTS.md                         # Permanent project rules
+├── .env.example                      # Environment-variable template; contains placeholders
+├── docs/                             # Product and engineering documentation
+├── frontend/
+│   ├── src/app/                      # Next.js routes and layouts
+│   ├── src/components/               # Shared UI components
+│   ├── src/features/learning/        # Learning UI, API helpers, hooks, and types
+│   └── src/lib/                      # API client and shared utilities
+└── backend/
+    ├── app/api/v1/                   # Versioned API router and health endpoint
+    ├── app/core/                     # Configuration, security, middleware, and errors
+    ├── app/db/                       # Database session management
+    ├── app/modules/                  # Auth, profiles, and learning modules
+    ├── alembic/versions/             # Versioned PostgreSQL migrations
+    └── tests/                        # Unit and integration tests
 ```
 
----
+## Getting started
 
-## Local Setup & Running
+### Requirements
 
-### 1. Environment Variables
+- Node.js and npm
+- Python 3.12 or newer
+- PostgreSQL/Supabase credentials when using database-backed API features
 
-Copy the environment template values into local `.env` files as needed (never commit `.env` files or real secrets):
+### 1. Configure environment variables
 
-- Frontend: `frontend/.env.local` (using the `NEXT_PUBLIC_*` keys from `.env.example`)
-- Backend: `backend/.env` (or root `.env`, using the backend keys from `.env.example`)
+Start from the root template, and keep real credentials out of Git. If you already have a `.env`, do not overwrite it; merge only the settings you need:
 
-### 2. Frontend (`frontend/`)
+```bash
+# macOS / Linux
+cp .env.example .env
 
-Install dependencies:
+# Windows PowerShell
+Copy-Item .env.example .env
+```
+
+The backend reads `.env` from the repository root or `backend/`. Configure the database and Supabase values there when needed. For the frontend, create `frontend/.env.local` with the public settings:
+
+```dotenv
+NEXT_PUBLIC_APP_NAME=LokVirsa
+NEXT_PUBLIC_API_BASE_URL=http://localhost:8000/api/v1
+```
+
+Only use `NEXT_PUBLIC_*` variables for values that are safe to expose in the browser. **Never put database credentials, JWT secrets, or Supabase service-role keys in `frontend/.env.local`.** The `.env.example` file is a template; replace placeholder values with your own local configuration.
+
+### 2. Run the frontend
 
 ```bash
 cd frontend
 npm install
-```
-
-Run the development server (default `http://localhost:3000`):
-
-```bash
 npm run dev
 ```
 
-Frontend checks:
+Open [http://localhost:3000](http://localhost:3000).
+
+Useful frontend checks:
 
 ```bash
 npm run lint
@@ -79,28 +100,38 @@ npm run typecheck
 npm run build
 ```
 
-### 3. Backend (`backend/`)
+### 3. Run the backend
 
-Create and activate a virtual environment, then install the backend and dev dependencies:
+In a second terminal:
 
 ```bash
 cd backend
 python -m venv .venv
-# Windows PowerShell:
+```
+
+Activate the virtual environment and install the project:
+
+```bash
+# Windows PowerShell
 .venv\Scripts\Activate.ps1
-# macOS / Linux:
-# source .venv/bin/activate
+
+# macOS / Linux
+source .venv/bin/activate
 
 pip install -e ".[dev]"
 ```
 
-Run the FastAPI development server (default `http://localhost:8000`, health check at `GET /api/v1/health`):
+Start the API:
 
 ```bash
 uvicorn app.main:app --reload
 ```
 
-Backend checks:
+The API is available at [http://localhost:8000](http://localhost:8000). In development, interactive API documentation is at [http://localhost:8000/docs](http://localhost:8000/docs), and the health endpoint is `GET /api/v1/health`.
+
+Database-backed learning and profile endpoints need a configured database and the applicable migrations. The backend can start without a database URL, but that does not make database-backed features available.
+
+Useful backend checks (run inside `backend/` with the virtual environment active):
 
 ```bash
 pytest
@@ -110,28 +141,36 @@ ruff format --check .
 
 ---
 
-## Continuous Integration
+## Current API surface
 
-GitHub Actions runs CI for pull requests targeting `main` and pushes to `main`. The backend job runs Ruff and the complete pytest suite; live PostgreSQL tests are reported as skipped when isolated database credentials are unavailable. The frontend job runs `npm ci`, TypeScript checks, lint, and a production build from `frontend/`.
+All routes use the `/api/v1` prefix by default.
 
-All CI checks must pass before a pull request is merged. CI does not use production or Supabase credentials and does not merge pull requests automatically.
+- `GET /api/v1/health` — API health check.
+- `GET /api/v1/profiles/me` and `PATCH /api/v1/profiles/me` — authenticated profile operations.
+- `GET /api/v1/learning/categories` — published learning categories.
+- `GET /api/v1/learning/alphabets` — published alphabet letters.
+- `GET /api/v1/learning/words` and `GET /api/v1/learning/words/{word_id}` — published vocabulary and word details.
+- `GET /api/v1/learning/lessons` and `GET /api/v1/learning/lessons/{lesson_id}` — published structured lessons.
 
----
-
-## Engineering & Scalability Priorities
-
-- **Security First:** Server-side input validation, strict separation of secrets via environment variables, and (starting in Phase 4) JWT verification and Supabase Row Level Security (RLS).
-- **Clean Separation:** Frontend and backend applications remain decoupled; API route handlers stay thin while business logic lives inside backend services.
-- **Long-Term Scale:** The platform is designed with a long-term ambition to support up to 1 million concurrent users. The current foundation keeps services stateless and modular, while infrastructure, caching, database optimization, load testing, and monitoring will be addressed through measured performance engineering in later phases.
-
----
+Public learning endpoints are read-only and return published content. They support script selection and pagination; exact parameters and behavior are documented in the [API contract](./docs/API_CONTRACT.md). Protected profile routes require a valid Supabase access token.
 
 ## Documentation
 
-- [AGENTS.md](./AGENTS.md) — Permanent development rules
-- [Project Brief](./docs/PROJECT_BRIEF.md) — Product vision, audience, and script support
-- [Architecture](./docs/ARCHITECTURE.md) — System architecture and monorepo folder responsibilities
-- [Design System](./docs/DESIGN_SYSTEM.md) — Visual rules (`#A3FF0F`, white, black, neutral greys) and accessibility
-- [Database Schema](./docs/DATABASE_SCHEMA.md) — Preliminary entities and RLS security principles
-- [API Contract](./docs/API_CONTRACT.md) — Frontend–backend communication conventions
-- [Development Roadmap](./docs/DEVELOPMENT_ROADMAP.md) — Phased iterative roadmap
+| Document | What you’ll find |
+| --- | --- |
+| [Project brief](./docs/PROJECT_BRIEF.md) | Vision, initial audience, product scope, and supported scripts |
+| [Architecture](./docs/ARCHITECTURE.md) | Application boundaries, responsibilities, and architectural decisions |
+| [Design system](./docs/DESIGN_SYSTEM.md) | Cultural design direction, accessibility, and multi-script typography considerations |
+| [Database schema](./docs/DATABASE_SCHEMA.md) | Data model, implemented foundations, RLS principles, and open decisions |
+| [API contract](./docs/API_CONTRACT.md) | API conventions, authentication, validation, and endpoint behavior |
+| [Development roadmap](./docs/DEVELOPMENT_ROADMAP.md) | Phases, completed work, upcoming verification, and future plans |
+| [Editorial publishing security](./docs/EDITORIAL_PUBLISHING_SECURITY.md) | Publishing credentials, PostgreSQL roles, audit trail, and least-privilege controls |
+| [AGENTS.md](./AGENTS.md) | Permanent design, development, security, and workflow rules |
+
+## Content seed and publishing tools
+
+The backend includes draft-only learning-content seed data and an internal editorial publishing CLI. These are operator tools, not public API endpoints. Follow the [development roadmap](./docs/DEVELOPMENT_ROADMAP.md) for seed commands and the [publishing security guide](./docs/EDITORIAL_PUBLISHING_SECURITY.md) before configuring editorial credentials or publishing content.
+
+## Product principles
+
+LokVirsa is being built as a culturally grounded, accessible learning experience—not a generic dashboard. The interface should support Punjabi script direction correctly, keep reading comfortable, and use the lime brand accent (`#A3FF0F`) with restraint. The project's detailed visual requirements and pending decisions are in the [design system](./docs/DESIGN_SYSTEM.md).
